@@ -611,6 +611,7 @@ function snvTranslateText(text) {
 }
 function snvApplyLang() {
   snvApplying = true;
+  if (typeof snvObserver !== "undefined") snvObserver.disconnect();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => node.parentElement && !["SCRIPT", "STYLE"].includes(node.parentElement.tagName)
       ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
@@ -640,8 +641,10 @@ function snvApplyLang() {
   document.documentElement.lang = snvLang;
   document.title = snvLang === "en" ? "Satkhira News Vision 24 — Always in search of the truth." : "সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়।";
   const toggle = $("langToggle");
-  if (toggle) toggle.textContent = snvLang === "en" ? "বাংলা" : "EN";
+  const toggleLabel = snvLang === "en" ? "বাংলা" : "EN";
+  if (toggle && toggle.textContent !== toggleLabel) toggle.textContent = toggleLabel;
   snvApplying = false;
+  if (typeof snvObserver !== "undefined") snvObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 const snvObserver = new MutationObserver(() => { if (!snvApplying && snvLang === "en") snvApplyLang(); });
 snvObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
