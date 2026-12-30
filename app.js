@@ -50,11 +50,12 @@ const clockFormatter = new Intl.DateTimeFormat("bn-BD", {
 });
 function updateDhakaTime() {
   const now = new Date();
-  $("todayDate").textContent = dateFormatter.format(now);
+  const en = document.documentElement.lang === "en";
+  $("todayDate").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now) : dateFormatter.format(now);
   $("todayDate").dateTime = now.toISOString();
-  $("liveClock").textContent = clockFormatter.format(now);
+  $("liveClock").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now) : clockFormatter.format(now);
   $("liveClock").dateTime = now.toISOString();
-  $("year").textContent = new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", year: "numeric" }).format(now);
+  $("year").textContent = new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", { timeZone: "Asia/Dhaka", year: "numeric" }).format(now);
 }
 updateDhakaTime();
 setInterval(updateDhakaTime, 1000);
@@ -507,7 +508,8 @@ async function loadWeather() {
         "<span>সর্বোচ্চ " + bnNum(Math.round(daily.temperature_2m_max[i])) + "° · সর্বনিম্ন " + bnNum(Math.round(daily.temperature_2m_min[i])) + "°সে.</span>" +
         "<span>বৃষ্টির সম্ভাবনা " + bnNum(daily.precipitation_probability_max[i] ?? 0) + "%</span></div>";
     }).join("");
-    updated.textContent = "সর্বশেষ হালনাগাদ: " + new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()) + " · প্রতি ৩০ মিনিটে স্বয়ংক্রিয় হালনাগাদ";
+    const enLang = document.documentElement.lang === "en";
+    updated.textContent = (enLang ? "Last updated: " : "সর্বশেষ হালনাগাদ: ") + new Intl.DateTimeFormat(enLang ? "en-GB" : "bn-BD", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()) + (enLang ? " · auto-updates every 30 minutes" : " · প্রতি ৩০ মিনিটে স্বয়ংক্রিয় হালনাগাদ");
   } catch {
     strip.textContent = "সাতক্ষীরার আবহাওয়া: তথ্য পাওয়া যায়নি";
     nowBox.innerHTML = "<p>এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার দেখুন।</p>";
@@ -515,3 +517,139 @@ async function loadWeather() {
 }
 loadWeather();
 setInterval(loadWeather, 30 * 60 * 1000);
+
+// Bangla / English language toggle. Translates the site interface; article
+// content stays in the language it was published in.
+const I18N_EN = {
+  "সাতক্ষীরা নিউজ": "Satkhira News", "ভিশন ২৪": "Vision 24",
+  "সাতক্ষীরা নিউজ ভিশন ২৪": "Satkhira News Vision 24",
+  "সত্যের সন্ধানে সবসময়।": "Always in search of the truth.",
+  "সাতক্ষীরার মাটি, মানুষের কথা": "Satkhira's soil, people's voice",
+  "শীঘ্রই আসছে": "Coming soon", "আমাদের সম্পর্কে": "About us", "যোগাযোগ": "Contact",
+  "রাতের মোড": "Night mode", "দিনের মোড": "Day mode", "ঢাকা": "Dhaka",
+  "সংবাদ বিভাগ": "News sections", "খুঁজুন": "Search", "সর্বশেষ": "Latest",
+  "থামান": "Pause", "চালান": "Play", "পাঠকের অবগতির জন্য": "For our readers",
+  "সাতক্ষীরা নিউজ ভিশন ২৪ শীঘ্রই আসছে": "Satkhira News Vision 24 is coming soon",
+  "। সংবাদ প্রকাশ শুরু হলে এখানেই পড়তে পারবেন।": ". Once publishing begins, you can read the news right here.",
+  "বিভাগ থেকে বেছে পড়ুন": "Browse by section", "সকল সংবাদ": "All news",
+  "সকল নমুনা সংবাদ": "All sample news", "সংবাদ লোড হচ্ছে…": "Loading news…",
+  "শিরোনাম, বিভাগ বা বিষয় লিখুন…": "Type a headline, section or topic…",
+  "শিরোনাম, বিভাগ বা বিষয় লিখুন": "Type a headline, section or topic",
+  "সব সংবাদ দেখুন": "See all news", "কোনো সংবাদ পাওয়া যায়নি": "No news found",
+  "অন্য শব্দ লিখে খুঁজুন অথবা সব সংবাদ দেখুন।": "Try another word, or see all news.",
+  "এখনো কোনো সংবাদ যোগ করা হয়নি। পরে আবার দেখুন।": "No news has been added yet. Please check back later.",
+  "সংবাদ লোড করা যায়নি": "News could not be loaded", "আবার চেষ্টা করুন": "Try again",
+  "খোঁজার ফলাফল": "Search results", "সর্বাধিক পঠিত": "Most read",
+  "প্রকাশের সময় অনুযায়ী": "By publication time", "পাঠকের আগ্রহ অনুযায়ী": "By reader interest",
+  "সংবাদ পাঠাতে চান?": "Want to send news?",
+  "আপনার এলাকার তথ্য, ছবি ও পরামর্শ পাঠান।": "Send information, photos and suggestions from your area.",
+  "যোগাযোগের তথ্য": "Contact details", "আবহাওয়া": "Weather",
+  "সাতক্ষীরার আবহাওয়া": "Satkhira weather",
+  "ইন্টারনেট থেকে স্বয়ংক্রিয়ভাবে হালনাগাদ হয়": "Updated automatically from the internet",
+  "আবহাওয়ার তথ্য লোড হচ্ছে…": "Loading weather…",
+  "সাতক্ষীরার আবহাওয়া: তথ্য লোড হচ্ছে…": "Satkhira weather: loading…",
+  "সাতক্ষীরার আবহাওয়া: তথ্য পাওয়া যায়নি": "Satkhira weather: unavailable",
+  "পাঠকের সঙ্গে প্রতিদিন": "With our readers, every day",
+  "সংবাদবার্তার সঙ্গে থাকুন": "Stay with our newsletter",
+  "স্বয়ংক্রিয় নিবন্ধন বা সংবাদবার্তা পাঠানো এখনো চালু হয়নি। আগ্রহ জানাতে ইমেইল লিখুন।": "Automatic signup and newsletter delivery are not live yet. Email us to register your interest.",
+  "ইমেইলে আগ্রহ জানান": "Register interest by email",
+  "আমাদের অঙ্গীকার": "Our commitment", "শিকড়ে সাতক্ষীরা,": "Rooted in Satkhira,",
+  "দৃষ্টিতে বাংলাদেশ।": "eyes on Bangladesh.",
+  "সত্যের সন্ধানে সবসময়। স্থানীয় মানুষের কথা, জনজীবন ও জনস্বার্থের সংবাদ পাঠকের কাছে পৌঁছে দেওয়ার লক্ষ্য নিয়ে প্রস্তুত হচ্ছে সাতক্ষীরা নিউজ ভিশন ২৪।": "Always in search of the truth. Satkhira News Vision 24 is preparing to bring local voices, public life and public-interest news to its readers.",
+  "পোর্টালটি শীঘ্রই আসছে।": "The portal is coming soon.",
+  "পাঠকের সঙ্গে সংযোগ": "Connect with readers", "আপনার এলাকার কথা জানান": "Tell us about your area",
+  "সংবাদ, ছবি বা পরামর্শ পাঠাতে যোগাযোগ করুন। প্রাপ্ত তথ্য যাচাই ও সম্পাদকীয় পর্যালোচনা সাপেক্ষে বিবেচিত হবে।": "Contact us to send news, photos or suggestions. Information received is subject to verification and editorial review.",
+  "অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা": "Office: BDF Press Club, Brahmarajpur Bazar, Sadar, Satkhira",
+  "সংবাদবার্তা": "Newsletter", "অ্যাডমিন লগইন": "Admin login",
+  "সম্পাদক ও প্রকাশক:": "Editor & Publisher:", "জি এম আমিনুল হক": "GM Aminul Haque",
+  "মোবাইল:": "Mobile:", "ইমেইল:": "Email:", "সর্বস্বত্ব সংরক্ষিত ©": "All rights reserved ©",
+  "উপরে ফিরুন": "Back to top", "মূল সংবাদে যান": "Skip to main news",
+  "বন্ধ করুন": "Close", "প্রচ্ছদ": "Home", "সংবাদ": "News",
+  "স্বাভাবিক অক্ষর": "Normal text", "মুদ্রণ করুন": "Print",
+  "সংবাদটি শেয়ার করুন": "Share this news", "ফেসবুক": "Facebook", "হোয়াটসঅ্যাপ": "WhatsApp",
+  "লিংক কপি করুন": "Copy link", "আরও শেয়ার": "More share options",
+  "লিংকটি নির্বাচন করে কপি করুন": "Select and copy the link",
+  "সম্পর্কিত সংবাদ": "Related news", "এক নজরে": "At a glance",
+  "বিভাগের নির্বাচিত লেখা": "Selected stories", "সব দেখুন": "See all",
+  "আপনার সঙ্গে, আপনার এলাকায়": "With you, in your area",
+  "স্থানীয় মানুষের কথা পৌঁছে দিতে প্রস্তুত হচ্ছি। এখন প্রতিটি লেখা নমুনা সংবাদ।": "We are preparing to bring local voices to you.",
+  "নমুনা সংবাদ": "Sample news", "সংবাদের ছবি": "News photo",
+  "পোর্টালের পরিচিতিচিত্র": "Portal cover image",
+  "আজ": "Today", "আগামীকাল": "Tomorrow", "পরশু": "Day after tomorrow",
+  "পরিষ্কার আকাশ": "Clear sky", "প্রায় পরিষ্কার": "Mostly clear", "আংশিক মেঘলা": "Partly cloudy",
+  "মেঘলা": "Cloudy", "কুয়াশা": "Fog", "ঘন কুয়াশা": "Dense fog",
+  "হালকা গুঁড়ি বৃষ্টি": "Light drizzle", "গুঁড়ি বৃষ্টি": "Drizzle", "ঘন গুঁড়ি বৃষ্টি": "Heavy drizzle",
+  "হালকা বৃষ্টি": "Light rain", "বৃষ্টি": "Rain", "ভারী বৃষ্টি": "Heavy rain",
+  "হালকা বৃষ্টির ঝাপটা": "Light showers", "বৃষ্টির ঝাপটা": "Showers", "ভারী বৃষ্টির ঝাপটা": "Heavy showers",
+  "বজ্রসহ বৃষ্টি": "Thunderstorms", "শিলাবৃষ্টিসহ বজ্রবৃষ্টি": "Thunderstorms with hail",
+  "ভারী শিলাবৃষ্টিসহ বজ্রবৃষ্টি": "Severe thunderstorms with hail",
+  // Sections
+  "সাতক্ষীরা": "Satkhira", "জাতীয়": "National", "রাজনীতি": "Politics", "সমাজ": "Society",
+  "শিক্ষা": "Education", "খেলাধুলা": "Sports", "কৃষি": "Agriculture", "মতামত": "Opinion",
+  "ছবি": "Photos", "ভিডিও": "Video", "ছবির খবর": "Photo news"
+};
+const I18N_PATTERNS = [
+  [/সাতক্ষীরার আবহাওয়া:/g, "Satkhira weather:"], [/°সে\./g, "°C"],
+  [/অনুভূত তাপমাত্রা/g, "Feels like"], [/আর্দ্রতা/g, "Humidity"], [/বাতাস/g, "Wind"], [/কিমি\/ঘণ্টা/g, "km/h"],
+  [/সর্বোচ্চ/g, "High"], [/সর্বনিম্ন/g, "Low"], [/বৃষ্টির সম্ভাবনা/g, "Chance of rain"],
+  [/সর্বশেষ হালনাগাদ:/g, "Last updated:"], [/প্রতি ৩০ মিনিটে স্বয়ংক্রিয় হালনাগাদ/g, "auto-updates every 30 minutes"],
+  [/এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার দেখুন।/g, "Weather data is unavailable right now. Check your connection and try again."],
+  [/টি সংবাদ/g, " news items"], [/বিভাগের সংবাদ/g, " news"], [/বিভাগ:/g, "Section:"], [/সব বিভাগ/g, "All sections"],
+  [/খোঁজা হচ্ছে:/g, "Searching:"]
+];
+let snvLang = "bn";
+try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
+const snvOriginals = new WeakMap();
+let snvApplying = false;
+function snvTranslateText(text) {
+  const trimmed = text.trim();
+  if (!trimmed) return text;
+  if (I18N_EN[trimmed]) return text.replace(trimmed, I18N_EN[trimmed]);
+  let out = text;
+  for (const [pattern, replacement] of I18N_PATTERNS) out = out.replace(pattern, replacement);
+  return out;
+}
+function snvApplyLang() {
+  snvApplying = true;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (node) => node.parentElement && !["SCRIPT", "STYLE"].includes(node.parentElement.tagName)
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const node of nodes) {
+    if (!snvOriginals.has(node)) snvOriginals.set(node, node.nodeValue);
+    let original = snvOriginals.get(node);
+    // Content updated from outside (clock, weather, headings): adopt the new text.
+    if (node.nodeValue !== original && node.nodeValue !== snvTranslateText(original)) {
+      original = node.nodeValue;
+      snvOriginals.set(node, original);
+    }
+    const next = snvLang === "en" ? snvTranslateText(original) : original;
+    if (node.nodeValue !== next) node.nodeValue = next;
+  }
+  document.querySelectorAll("[placeholder], [aria-label], [title]").forEach((el) => {
+    for (const attr of ["placeholder", "aria-label", "title"]) {
+      const value = el.getAttribute(attr);
+      if (!value) continue;
+      const key = "snvOrig" + attr.replace("-", "");
+      if (!el.dataset[key]) el.dataset[key] = value;
+      el.setAttribute(attr, snvLang === "en" ? snvTranslateText(el.dataset[key]) : el.dataset[key]);
+    }
+  });
+  document.documentElement.lang = snvLang;
+  document.title = snvLang === "en" ? "Satkhira News Vision 24 — Always in search of the truth." : "সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়।";
+  const toggle = $("langToggle");
+  if (toggle) toggle.textContent = snvLang === "en" ? "বাংলা" : "EN";
+  snvApplying = false;
+}
+const snvObserver = new MutationObserver(() => { if (!snvApplying && snvLang === "en") snvApplyLang(); });
+snvObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+const snvLangToggle = $("langToggle");
+if (snvLangToggle) snvLangToggle.addEventListener("click", () => {
+  snvLang = snvLang === "en" ? "bn" : "en";
+  try { localStorage.setItem("snv24-lang", snvLang); } catch { /* keep in-memory */ }
+  snvApplyLang();
+  updateDhakaTime();
+});
+if (snvLang === "en") snvApplyLang();
