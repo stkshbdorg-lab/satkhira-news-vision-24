@@ -24,3 +24,6 @@
 .admin-footer{background:var(--surface);color:var(--muted);border-top:1px solid var(--line);padding-block:20px;font-size:14px}.admin-page code{font-size:.88em;overflow-wrap:anywhere}.admin-news-list .empty-list{color:var(--muted)}
 @media(min-width:700px){.admin-panel{padding:26px}.form-columns,.management-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-news-list>li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}.admin-news-list .admin-actions{margin:0}.management-grid .admin-panel{align-self:start}}
 @media(max-width:420px){.admin-header .logo{width:38px;height:38px}.admin-main{width:calc(100% - 24px)}.admin-panel{padding:16px}.admin-warning{padding:14px}.admin-toolbar>*{flex:1 1 auto}}
+
+
+.password-warning{margin-block:14px}.password-result{margin-top:20px;padding:18px;border:1px solid var(--line);border-top:3px solid var(--red);border-radius:4px;background:var(--subtle)}.password-result h3{font-size:19px;margin-bottom:8px}.password-steps{padding-left:22px;line-height:1.9}.password-steps li{margin-block:4px;overflow-wrap:anywhere}#newPasswordHash{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
