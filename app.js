@@ -468,3 +468,50 @@ updateBackToTop();
 // A direct article link has no preceding in-page destination to return to.
 try { if (decodeURIComponent(previousHash).startsWith("#সংবাদ/")) previousHash = ""; } catch { previousHash = ""; }
 loadNews();
+
+// Live Satkhira weather from Open-Meteo (free, no key). Fetched on every visit
+// and refreshed every 30 minutes, so it updates itself daily with no manual work.
+const WEATHER_BN = {
+  0: "পরিষ্কার আকাশ", 1: "প্রায় পরিষ্কার", 2: "আংশিক মেঘলা", 3: "মেঘলা",
+  45: "কুয়াশা", 48: "ঘন কুয়াশা", 51: "হালকা গুঁড়ি বৃষ্টি", 53: "গুঁড়ি বৃষ্টি", 55: "ঘন গুঁড়ি বৃষ্টি",
+  61: "হালকা বৃষ্টি", 63: "বৃষ্টি", 65: "ভারী বৃষ্টি", 80: "হালকা বৃষ্টির ঝাপটা", 81: "বৃষ্টির ঝাপটা", 82: "ভারী বৃষ্টির ঝাপটা",
+  95: "বজ্রসহ বৃষ্টি", 96: "শিলাবৃষ্টিসহ বজ্রবৃষ্টি", 99: "ভারী শিলাবৃষ্টিসহ বজ্রবৃষ্টি"
+};
+function bnNum(value) {
+  return String(value).replace(/[0-9]/g, (digit) => "০১২৩৪৫৬৭৮৯"[Number(digit)]);
+}
+async function loadWeather() {
+  const strip = $("weatherStrip"), nowBox = $("weatherNow"), daysBox = $("weatherDays"), updated = $("weatherUpdated");
+  if (!strip || !nowBox) return;
+  try {
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=22.7185&longitude=89.0705" +
+      "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&timezone=Asia%2FDhaka&forecast_days=4";
+    const response = await fetch(url);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    const cur = data.current, daily = data.daily;
+    const cond = WEATHER_BN[cur.weather_code] || "আবহাওয়া";
+    const temp = bnNum(Math.round(cur.temperature_2m));
+    strip.innerHTML = "সাতক্ষীরার আবহাওয়া: <strong>" + temp + "°সে.</strong> · " + esc(cond);
+    nowBox.innerHTML =
+      '<div class="weather-temp">' + temp + "°সে.</div>" +
+      '<div><p class="weather-cond">' + esc(cond) + "</p>" +
+      '<p class="weather-meta">অনুভূত তাপমাত্রা ' + bnNum(Math.round(cur.apparent_temperature)) + "°সে. · আর্দ্রতা " +
+      bnNum(cur.relative_humidity_2m) + "% · বাতাস " + bnNum(Math.round(cur.wind_speed_10m)) + " কিমি/ঘণ্টা</p></div>";
+    const dayNames = ["আজ", "আগামীকাল", "পরশু"];
+    daysBox.innerHTML = daily.time.slice(0, 3).map((date, i) => {
+      const label = dayNames[i] || new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", weekday: "long" }).format(new Date(date + "T00:00:00+06:00"));
+      return '<div class="weather-day"><strong>' + esc(label) + "</strong><span>" + esc(WEATHER_BN[daily.weather_code[i]] || "") + "</span>" +
+        "<span>সর্বোচ্চ " + bnNum(Math.round(daily.temperature_2m_max[i])) + "° · সর্বনিম্ন " + bnNum(Math.round(daily.temperature_2m_min[i])) + "°সে.</span>" +
+        "<span>বৃষ্টির সম্ভাবনা " + bnNum(daily.precipitation_probability_max[i] ?? 0) + "%</span></div>";
+    }).join("");
+    updated.textContent = "সর্বশেষ হালনাগাদ: " + new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()) + " · প্রতি ৩০ মিনিটে স্বয়ংক্রিয় হালনাগাদ";
+  } catch {
+    strip.textContent = "সাতক্ষীরার আবহাওয়া: তথ্য পাওয়া যায়নি";
+    nowBox.innerHTML = "<p>এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার দেখুন।</p>";
+  }
+}
+loadWeather();
+setInterval(loadWeather, 30 * 60 * 1000);
