@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Serif+Bengali:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261230d">
-  <link rel="stylesheet" href="admin.css?v=20261230d">
-  <script src="admin.js?v=20261230d" defer></script>
+  <link rel="stylesheet" href="admin.css?v=20261230e">
+  <script src="admin.js?v=20261230e" defer></script>
 </head>
 <body class="admin-page">
   <a class="skip-link" href="#adminMain">মূল অংশে যান</a>
@@ -22,7 +22,7 @@
     <aside class="admin-warning" aria-labelledby="securityTitle">
       <h2 id="securityTitle">নিরাপত্তা সম্পর্কে জরুরি তথ্য</h2>
       <p>এটি শুধু ব্রাউজারে চলা অ্যাডমিন প্যানেল। যে কেউ পাতার সোর্স দেখতে ও লগইন এড়িয়ে যেতে পারেন; পাসওয়ার্ডের হ্যাশ প্রকৃত নিরাপত্তা দেয় না। প্রকৃত সুরক্ষার জন্য ব্যাকএন্ড ও সার্ভারভিত্তিক লগইন প্রয়োজন। এই পাসওয়ার্ড অন্য কোথাও ব্যবহার করবেন না।</p>
-      <p>পাসওয়ার্ড বদলানোর পরামর্শ: নতুন পাসওয়ার্ডের SHA-256 হেক্স হ্যাশ তৈরি করে <code>admin.js</code>-এর <code>EXPECTED_PASSWORD_HASH</code> বদলান। মূল পাসওয়ার্ড কোনো ফাইলে লিখবেন না। HTTPS অথবা স্থানীয় সার্ভারে প্যানেল খুলুন।</p>
+      <p>পাসওয়ার্ড বদলাতে নিচের ড্যাশবোর্ডের <strong>পাসওয়ার্ড পরিবর্তন</strong> অংশ ব্যবহার করুন। মূল পাসওয়ার্ড কোনো ফাইলে লিখবেন না। HTTPS অথবা স্থানীয় সার্ভারে প্যানেল খুলুন।</p>
     </aside>
     <noscript><p class="admin-warning">এই প্যানেল ব্যবহার করতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
     <section class="admin-panel login-panel" id="loginScreen" aria-labelledby="loginTitle">
@@ -44,7 +44,7 @@
         <button class="admin-btn danger" id="resetButton" type="button">প্রকাশিত ডেটায় ফিরুন</button>
       </div>
       <p id="dashboardStatus" class="admin-feedback" role="status" aria-live="polite"></p>
-      <nav class="admin-section-nav" aria-label="সম্পাদনার অংশ"><a href="#newsSection">সংবাদ</a><a href="#articleEditor">সংবাদ লিখুন</a><a href="#categoriesSection">বিভাগ</a><a href="#tickerSection">টিকার</a></nav>
+      <nav class="admin-section-nav" aria-label="সম্পাদনার অংশ"><a href="#newsSection">সংবাদ</a><a href="#articleEditor">সংবাদ লিখুন</a><a href="#categoriesSection">বিভাগ</a><a href="#tickerSection">টিকার</a><a href="#passwordSection">পাসওয়ার্ড পরিবর্তন</a></nav>
       <section class="admin-panel" id="newsSection" aria-labelledby="newsTitle"><div class="section-top"><h2 id="newsTitle">সংবাদতালিকা <span id="newsCount"></span></h2><button class="admin-btn" id="newArticleButton" type="button" disabled>নতুন সংবাদ</button></div><label for="newsSearch">সংবাদ খুঁজুন</label><input type="search" id="newsSearch" placeholder="শিরোনাম, বিভাগ বা পরিচয় দিয়ে খুঁজুন"><ul class="admin-news-list" id="newsList"></ul></section>
       <section class="admin-panel" id="articleEditor" aria-labelledby="editorTitle"><h2 id="editorTitle" tabindex="-1">নতুন সংবাদ লিখুন</h2><p class="admin-help" id="editingId">সংরক্ষণ করলে একটি অনন্য পরিচয় তৈরি হবে।</p>
         <form id="articleForm"><fieldset id="articleFields" disabled>
@@ -65,8 +65,41 @@
         <section class="admin-panel" id="categoriesSection" aria-labelledby="categoriesTitle"><h2 id="categoriesTitle">বিভাগ ব্যবস্থাপনা</h2><p class="admin-help">নাম বদলালে ওই বিভাগের সংবাদেও নতুন নাম বসবে। সংবাদ আছে এমন বিভাগ মুছতে হলে আগে সংবাদগুলো অন্য বিভাগে নিন।</p><ul class="admin-category-list" id="categoryList"></ul><form id="categoryForm"><fieldset id="categoryFields" disabled><label for="categoryName">বিভাগের নাম</label><input id="categoryName" required><div class="admin-actions"><button class="admin-btn" id="saveCategoryButton" type="submit">বিভাগ যোগ করুন</button><button class="admin-btn" id="cancelCategoryButton" type="button">ফর্ম খালি করুন</button></div></fieldset></form></section>
         <section class="admin-panel" id="tickerSection" aria-labelledby="tickerTitle"><h2 id="tickerTitle">সর্বশেষ শিরোনাম / টিকার</h2><form id="tickerForm"><fieldset id="tickerFields" disabled><label for="tickerItems">টিকারের লেখা</label><textarea id="tickerItems" rows="9" aria-describedby="tickerHelp"></textarea><p class="admin-help" id="tickerHelp">প্রতি লাইনে একটি শিরোনাম লিখুন। লাইন বদলে ক্রম পাল্টান; লাইন মুছে শিরোনাম বাদ দিন। ফাঁকা রাখলে পোর্টাল সংবাদ থেকে শিরোনাম দেখাবে। নমুনার পরিচয় বজায় রাখুন।</p><button class="admin-btn primary" type="submit">টিকার সংরক্ষণ করুন</button></fieldset></form></section>
       </div>
+      <section class="admin-panel" id="passwordSection" aria-labelledby="passwordTitle">
+        <h2 id="passwordTitle">পাসওয়ার্ড পরিবর্তন</h2>
+        <p class="admin-help">বর্তমান পাসওয়ার্ড যাচাই করে নতুন শক্ত পাসওয়ার্ড বসান। কমপক্ষে ১২ অক্ষর এবং বড় হাতের, ছোট হাতের, সংখ্যা ও চিহ্নের মধ্যে অন্তত তিন ধরনের অক্ষর থাকতে হবে।</p>
+        <div class="admin-warning password-warning">
+          <p><strong>জরুরি:</strong> GitHub Pages স্থির সাইট, তাই এখানে বদলালে নতুন পাসওয়ার্ড সঙ্গে সঙ্গে শুধু এই ব্রাউজারেই কাজ করবে। স্থায়ী করতে ডাউনলোড করা নতুন <code>admin.js</code> ফাইল দিয়ে রিপোর <code>admin.js</code> প্রতিস্থাপন করে কমিট করতে হবে। ততক্ষণ অন্য ফোন/কম্পিউটারে পুরনো পাসওয়ার্ডই চলবে। এটি ক্লায়েন্টসাইড লগইন মাত্র, প্রকৃত নিরাপত্তা নয় — নতুন পাসওয়ার্ড অন্য কোথাও ব্যবহার করবেন না।</p>
+        </div>
+        <p class="admin-help" id="passwordOverrideStatus" role="status"></p>
+        <form id="passwordForm" autocomplete="off">
+          <label for="currentPassword">বর্তমান পাসওয়ার্ড *</label>
+          <input id="currentPassword" type="password" autocomplete="current-password" required>
+          <label for="newPassword">নতুন পাসওয়ার্ড *</label>
+          <input id="newPassword" type="password" autocomplete="new-password" minlength="12" required aria-describedby="passwordStrength">
+          <p class="admin-help" id="passwordStrength" role="status" aria-live="polite"></p>
+          <label for="confirmPassword">নতুন পাসওয়ার্ড আবার লিখুন *</label>
+          <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required>
+          <div class="admin-actions"><button class="admin-btn primary" id="changePasswordButton" type="submit">পাসওয়ার্ড পরিবর্তন করুন</button><button class="admin-btn danger" id="clearPasswordOverrideButton" type="button" hidden>এই ব্রাউজারের অস্থায়ী পাসওয়ার্ড মুছুন</button></div>
+          <p id="passwordStatus" class="admin-feedback" role="alert"></p>
+        </form>
+        <div id="passwordResult" class="password-result" hidden>
+          <h3>স্থায়ী করতে এই ধাপগুলো করুন</h3>
+          <ol class="password-steps">
+            <li>নিচের বোতামে নতুন <code>admin.js</code> ফাইলটি ডাউনলোড করুন।</li>
+            <li>GitHub-এ রিপো <code>stkshbdorg-lab/satkhira-news-vision-24</code> খুলে <code>admin.js</code> ফাইলে যান।</li>
+            <li>ডাউনলোড করা ফাইলটি আপলোড করে আগের <code>admin.js</code> প্রতিস্থাপন করুন (Upload files → একই নামের ফাইল) এবং কমিট করুন।</li>
+            <li>১–২ মিনিট পর সব ডিভাইসে নতুন পাসওয়ার্ড কাজ করবে, পুরনোটা আর চলবে না।</li>
+          </ol>
+          <div class="admin-actions"><button class="admin-btn primary" id="downloadAdminJsButton" type="button">নতুন admin.js ডাউনলোড করুন</button></div>
+          <label for="newPasswordHash">অথবা শুধু নতুন হ্যাশ (admin.js-এর EXPECTED_PASSWORD_HASH-এ বসাতে)</label>
+          <input id="newPasswordHash" readonly spellcheck="false">
+          <div class="admin-actions"><button class="admin-btn" id="copyHashButton" type="button">হ্যাশ কপি করুন</button></div>
+        </div>
+      </section>
     </div>
   </main>
   <footer class="admin-footer"><div class="wrap">সাতক্ষীরা নিউজ ভিশন ২৪ · স্থানীয় খসড়া সম্পাদনা</div></footer>
 </body>
 </html>
+
