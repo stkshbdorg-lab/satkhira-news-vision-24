@@ -287,3 +287,5 @@ header{border-top:4px solid #b5222c}
 .weather-day{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--surface)}
 .weather-day strong{display:block;color:var(--navy);font-family:var(--serif);font-weight:800}
 .weather-day span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+
+#langToggle{border:1px solid var(--control-border);background:var(--surface);color:var(--navy);border-radius:999px;padding:4px 14px;min-height:36px;font-weight:700;font-size:13px}
