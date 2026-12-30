@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>অ্যাডমিন — সাতক্ষীরা নিউজ ভিশন ২৪</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Noto+Serif+Bengali:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="admin.css">
+  <script src="admin.js" defer></script>
+</head>
+<body class="admin-page">
+  <a class="skip-link" href="#adminMain">মূল অংশে যান</a>
+  <header class="admin-header"><div class="wrap admin-header-inner">
+    <a class="brand" href="index.html"><img class="logo" src="assets/logo.jpg" width="48" height="48" alt=""><div><strong>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></strong><p class="tagline">সম্পাদনা ও ব্যবস্থাপনা</p></div></a>
+    <div class="admin-actions"><a class="admin-btn" href="index.html">পোর্টালে ফিরুন</a><button class="admin-btn" id="logoutButton" type="button" hidden>লগআউট</button></div>
+  </div></header>
+  <main class="wrap admin-main" id="adminMain" tabindex="-1">
+    <aside class="admin-warning" aria-labelledby="securityTitle">
+      <h2 id="securityTitle">নিরাপত্তা সম্পর্কে জরুরি তথ্য</h2>
+      <p>এটি শুধু ব্রাউজারে চলা অ্যাডমিন প্যানেল। যে কেউ পাতার সোর্স দেখতে ও লগইন এড়িয়ে যেতে পারেন; পাসওয়ার্ডের হ্যাশ প্রকৃত নিরাপত্তা দেয় না। প্রকৃত সুরক্ষার জন্য ব্যাকএন্ড ও সার্ভারভিত্তিক লগইন প্রয়োজন। এই পাসওয়ার্ড অন্য কোথাও ব্যবহার করবেন না।</p>
+      <p>পাসওয়ার্ড বদলানোর পরামর্শ: নতুন পাসওয়ার্ডের SHA-256 হেক্স হ্যাশ তৈরি করে <code>admin.js</code>-এর <code>EXPECTED_PASSWORD_HASH</code> বদলান। মূল পাসওয়ার্ড কোনো ফাইলে লিখবেন না। HTTPS অথবা স্থানীয় সার্ভারে প্যানেল খুলুন।</p>
+    </aside>
+    <noscript><p class="admin-warning">এই প্যানেল ব্যবহার করতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
+    <section class="admin-panel login-panel" id="loginScreen" aria-labelledby="loginTitle">
+      <p class="eyebrow">সম্পাদকীয় ডেস্ক</p><h1 id="loginTitle">অ্যাডমিন লগইন</h1>
+      <p class="admin-help">খবর, বিভাগ ও সর্বশেষ শিরোনাম সম্পাদনা করুন।</p>
+      <form id="loginForm">
+        <label for="username">ব্যবহারকারীর নাম</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="usernameHelp"><p class="admin-help" id="usernameHelp">নির্ধারিত নাম: <bdi>snv24-admin</bdi></p>
+        <label for="password">পাসওয়ার্ড</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="admin-btn primary" id="loginButton" type="submit">লগইন করুন</button>
+        <p id="loginStatus" class="admin-feedback" role="alert"></p>
+      </form>
+    </section>
+    <div id="dashboard" hidden>
+      <div class="dashboard-heading"><div><p class="eyebrow">সম্পাদকীয় ডেস্ক</p><h1 id="dashboardTitle" tabindex="-1">সংবাদ ব্যবস্থাপনা</h1></div><p class="admin-help" id="draftStatus"></p></div>
+      <aside class="admin-panel publishing-note" aria-labelledby="publishTitle"><h2 id="publishTitle">পরিবর্তন প্রকাশ করবেন যেভাবে</h2><p>GitHub Pages একটি স্থির সাইট। এখানে সংরক্ষণ করলে শুধু এই ব্রাউজারে খসড়া থাকবে। পরিবর্তন লাইভ করতে <strong>এক্সপোর্ট করুন</strong>, ডাউনলোড করা <code>news.json</code> দিয়ে রিপোর <code>data/news.json</code> প্রতিস্থাপন করে কমিট করুন। নতুন ছবির ফাইলও রিপোতে যোগ করতে হবে। এই প্যানেল নিজে কিছু প্রকাশ করে না।</p></aside>
+      <div class="admin-toolbar" aria-label="ফাইল ও খসড়া ব্যবস্থাপনা">
+        <button class="admin-btn primary" id="exportButton" type="button" disabled>এক্সপোর্ট করুন</button>
+        <label class="admin-btn import-label" for="importFile">JSON ইমপোর্ট করুন<input type="file" id="importFile" accept=".json,application/json"></label>
+        <button class="admin-btn danger" id="resetButton" type="button">প্রকাশিত ডেটায় ফিরুন</button>
+      </div>
+      <p id="dashboardStatus" class="admin-feedback" role="status" aria-live="polite"></p>
+      <nav class="admin-section-nav" aria-label="সম্পাদনার অংশ"><a href="#newsSection">সংবাদ</a><a href="#articleEditor">সংবাদ লিখুন</a><a href="#categoriesSection">বিভাগ</a><a href="#tickerSection">টিকার</a></nav>
+      <section class="admin-panel" id="newsSection" aria-labelledby="newsTitle"><div class="section-top"><h2 id="newsTitle">সংবাদতালিকা <span id="newsCount"></span></h2><button class="admin-btn" id="newArticleButton" type="button" disabled>নতুন সংবাদ</button></div><label for="newsSearch">সংবাদ খুঁজুন</label><input type="search" id="newsSearch" placeholder="শিরোনাম, বিভাগ বা পরিচয় দিয়ে খুঁজুন"><ul class="admin-news-list" id="newsList"></ul></section>
+      <section class="admin-panel" id="articleEditor" aria-labelledby="editorTitle"><h2 id="editorTitle" tabindex="-1">নতুন সংবাদ লিখুন</h2><p class="admin-help" id="editingId">সংরক্ষণ করলে একটি অনন্য পরিচয় তৈরি হবে।</p>
+        <form id="articleForm"><fieldset id="articleFields" disabled>
+          <label for="articleTitle">শিরোনাম *</label><input id="articleTitle" required>
+          <div class="form-columns"><div><label for="articleCategory">বিভাগ *</label><select id="articleCategory" required></select></div><div><label for="articleAuthor">প্রতিবেদক *</label><input id="articleAuthor" value="নিজস্ব প্রতিবেদক" required></div></div>
+          <label for="articleExcerpt">সারাংশ *</label><textarea id="articleExcerpt" rows="3" required></textarea>
+          <label for="articleBody">মূল সংবাদ *</label><textarea id="articleBody" rows="10" required aria-describedby="bodyHelp"></textarea><p class="admin-help" id="bodyHelp">অনুচ্ছেদ আলাদা করতে একটি ফাঁকা লাইন দিন। লেখা সাধারণ পাঠ্য হিসেবে দেখানো হবে।</p>
+          <label for="articleTags">ট্যাগ</label><input id="articleTags" aria-describedby="tagsHelp"><p class="admin-help" id="tagsHelp">প্রতিটি ট্যাগ কমা (,) দিয়ে আলাদা করুন।</p>
+          <div class="form-columns"><div><label for="articleImage">ছবির আপেক্ষিক পথ</label><input id="articleImage" placeholder="assets/news-photo.jpg" aria-describedby="imageHelp"></div><div><label for="articleKind">সংবাদের ধরন</label><select id="articleKind"><option value="">সাধারণ সংবাদ</option><option value="photo">ছবির খবর</option><option value="video">ভিডিওর স্থান</option><option value="opinion">মতামত</option></select></div></div>
+          <p class="admin-help" id="imageHelp">রিপোতে থাকা JPG, JPEG, PNG, WEBP, GIF, AVIF বা SVG ফাইলের পথ দিন। বাইরের ঠিকানা বা ../ গ্রহণ করা হবে না। এটি ছবি আপলোড করে না।</p>
+          <label for="articlePublished">প্রকাশের তারিখ ও সময় * (বাংলাদেশ, UTC+06:00)</label><input id="articlePublished" type="datetime-local" step="1" required aria-describedby="timeHelp"><p class="admin-help" id="timeHelp">এটি প্রদর্শনের সময়; ভবিষ্যতের সময় দিলেও স্বয়ংক্রিয়ভাবে প্রকাশ স্থগিত থাকে না।</p>
+          <div class="checkboxes"><label><input id="articleFeatured" type="checkbox"> প্রধান / লিড সংবাদ</label><label><input id="articleSample" type="checkbox"> নমুনা সংবাদ</label></div>
+          <p class="admin-help">বিদ্যমান নমুনা সংবাদকে বাস্তব সংবাদ হিসেবে চিহ্নিত করবেন না। বাস্তব প্রতিবেদনের জন্য নতুন সংবাদ তৈরি করুন।</p>
+          <div class="admin-actions"><button class="admin-btn primary" type="submit">খসড়ায় সংরক্ষণ করুন</button><button class="admin-btn" id="cancelEditButton" type="button">ফর্ম খালি করুন</button></div>
+        </fieldset></form>
+      </section>
+      <div class="management-grid">
+        <section class="admin-panel" id="categoriesSection" aria-labelledby="categoriesTitle"><h2 id="categoriesTitle">বিভাগ ব্যবস্থাপনা</h2><p class="admin-help">নাম বদলালে ওই বিভাগের সংবাদেও নতুন নাম বসবে। সংবাদ আছে এমন বিভাগ মুছতে হলে আগে সংবাদগুলো অন্য বিভাগে নিন।</p><ul class="admin-category-list" id="categoryList"></ul><form id="categoryForm"><fieldset id="categoryFields" disabled><label for="categoryName">বিভাগের নাম</label><input id="categoryName" required><div class="admin-actions"><button class="admin-btn" id="saveCategoryButton" type="submit">বিভাগ যোগ করুন</button><button class="admin-btn" id="cancelCategoryButton" type="button">ফর্ম খালি করুন</button></div></fieldset></form></section>
+        <section class="admin-panel" id="tickerSection" aria-labelledby="tickerTitle"><h2 id="tickerTitle">সর্বশেষ শিরোনাম / টিকার</h2><form id="tickerForm"><fieldset id="tickerFields" disabled><label for="tickerItems">টিকারের লেখা</label><textarea id="tickerItems" rows="9" aria-describedby="tickerHelp"></textarea><p class="admin-help" id="tickerHelp">প্রতি লাইনে একটি শিরোনাম লিখুন। লাইন বদলে ক্রম পাল্টান; লাইন মুছে শিরোনাম বাদ দিন। ফাঁকা রাখলে পোর্টাল সংবাদ থেকে শিরোনাম দেখাবে। নমুনার পরিচয় বজায় রাখুন।</p><button class="admin-btn primary" type="submit">টিকার সংরক্ষণ করুন</button></fieldset></form></section>
+      </div>
+    </div>
+  </main>
+  <footer class="admin-footer"><div class="wrap">সাতক্ষীরা নিউজ ভিশন ২৪ · স্থানীয় খসড়া সম্পাদনা</div></footer>
+</body>
+</html>
