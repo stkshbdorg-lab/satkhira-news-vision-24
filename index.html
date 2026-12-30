@@ -9,7 +9,7 @@
   <link rel="icon" href="assets/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
@@ -25,7 +25,7 @@
           <button id="themeToggle" type="button" aria-pressed="false">রাতের মোড</button>
         </div>
       </div>
-      <div class="wrap weather-strip"><span class="weather-placeholder">সাতক্ষীরার আবহাওয়া: আবহাওয়ার তথ্য শীঘ্রই যুক্ত হবে</span><span class="edition-status">শীঘ্রই আসছে</span></div>
+      <div class="wrap weather-strip"><span class="weather-placeholder" id="weatherStrip">সাতক্ষীরার আবহাওয়া: তথ্য লোড হচ্ছে…</span><span class="edition-status">শীঘ্রই আসছে</span></div>
     </div>
     <div class="wrap masthead">
       <a class="brand" href="./" aria-label="সাতক্ষীরা নিউজ ভিশন ২৪ — প্রচ্ছদ">
@@ -79,6 +79,11 @@
       <div class="sidebar-note"><strong>সংবাদ পাঠাতে চান?</strong><p>আপনার এলাকার তথ্য, ছবি ও পরামর্শ পাঠান।</p><a class="text-btn" href="#contact">যোগাযোগের তথ্য</a></div>
     </aside>
     </div>
+    <section class="weather-panel" aria-labelledby="weatherTitle">
+      <div class="weather-head"><div><p class="eyebrow">আবহাওয়া</p><h2 id="weatherTitle">সাতক্ষীরার আবহাওয়া</h2></div><p class="weather-updated" id="weatherUpdated">ইন্টারনেট থেকে স্বয়ংক্রিয়ভাবে হালনাগাদ হয়</p></div>
+      <div class="weather-now" id="weatherNow"><p>আবহাওয়ার তথ্য লোড হচ্ছে…</p></div>
+      <div class="weather-days" id="weatherDays"></div>
+    </section>
     <section class="newsletter" aria-labelledby="newsletterTitle">
       <div><p class="eyebrow">পাঠকের সঙ্গে প্রতিদিন</p><h2 id="newsletterTitle">সংবাদবার্তার সঙ্গে থাকুন</h2><p>স্বয়ংক্রিয় নিবন্ধন বা সংবাদবার্তা পাঠানো এখনো চালু হয়নি। আগ্রহ জানাতে ইমেইল লিখুন।</p></div>
       <a class="primary-btn" id="newsletterLink" href="mailto:satkhiranewsvision24@gmail.com?subject=সংবাদবার্তার%20বিষয়ে%20আগ্রহ">ইমেইলে আগ্রহ জানান</a>
