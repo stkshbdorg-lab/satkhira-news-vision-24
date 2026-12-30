@@ -2,7 +2,7 @@
 
 (() => {
   // Public client-side convenience only; this is not access control.
-  const EXPECTED_PASSWORD_HASH = "a24588370402f780177c333822e4bbd6e0819669462a47644adf354c40912dca";
+  const EXPECTED_PASSWORD_HASH = "4b3176b60f339dfb5a8d50a1a4dbb0c966bd3f5daef3e81e14ae6ae7292f08c3";
   const SESSION_KEY = "snv24-admin-session";
   const DRAFT_KEY = "snv24-admin-draft-v1";
   const $ = (id) => document.getElementById(id);
