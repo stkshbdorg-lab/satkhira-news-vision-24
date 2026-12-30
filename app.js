@@ -420,7 +420,7 @@ async function loadNews() {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-    const response = await fetch("data/news.json", { signal: controller.signal });
+    const response = await fetch("data/news.json", { cache: "no-store", signal: controller.signal });
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     validateData(data);
