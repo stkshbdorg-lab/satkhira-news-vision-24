@@ -595,7 +595,10 @@ const I18N_PATTERNS = [
   [/সর্বশেষ হালনাগাদ:/g, "Last updated:"], [/প্রতি ৩০ মিনিটে স্বয়ংক্রিয় হালনাগাদ/g, "auto-updates every 30 minutes"],
   [/এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার দেখুন।/g, "Weather data is unavailable right now. Check your connection and try again."],
   [/টি সংবাদ/g, " news items"], [/বিভাগের সংবাদ/g, " news"], [/বিভাগ:/g, "Section:"], [/সব বিভাগ/g, "All sections"],
-  [/খোঁজা হচ্ছে:/g, "Searching:"]
+  [/খোঁজা হচ্ছে:/g, "Searching:"],
+  [/সাতক্ষীরা নিউজ ভিশন ২৪ শীঘ্রই আসছে — সত্যের সন্ধানে সবসময়/g, "Satkhira News Vision 24 is coming soon — Always in search of the truth"],
+  [/পরিষ্কার আকাশ/g, "Clear sky"], [/আংশিক মেঘলা/g, "Partly cloudy"], [/মেঘলা/g, "Cloudy"],
+  [/বজ্রসহ বৃষ্টি/g, "Thunderstorms"], [/ভারী বৃষ্টি/g, "Heavy rain"], [/হালকা বৃষ্টি/g, "Light rain"], [/কুয়াশা/g, "Fog"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
