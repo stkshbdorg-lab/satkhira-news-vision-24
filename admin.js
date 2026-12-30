@@ -5,6 +5,7 @@
   const EXPECTED_PASSWORD_HASH = "4b3176b60f339dfb5a8d50a1a4dbb0c966bd3f5daef3e81e14ae6ae7292f08c3";
   const SESSION_KEY = "snv24-admin-session";
   const DRAFT_KEY = "snv24-admin-draft-v1";
+  const PASSWORD_OVERRIDE_KEY = "snv24-admin-password-override-v1";
   const $ = (id) => document.getElementById(id);
   const clone = (value) => JSON.parse(JSON.stringify(value));
   const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -19,6 +20,51 @@
   let busy = false;
   let memoryOnly = false;
   let sessionNotice = "";
+
+
+  async function sha256Hex(text) {
+    if (!globalThis.crypto?.subtle) throw new Error("এই ব্রাউজারে নিরাপদ হ্যাশ সুবিধা নেই। HTTPS অথবা localhost-এর সার্ভারে খুলুন।");
+    const bytes = new TextEncoder().encode(text);
+    try {
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    } finally { bytes.fill(0); }
+  }
+
+  // A password changed in this panel is stored only in this browser until the
+  // downloaded admin.js replaces the repo file. The override is tied to the
+  // repo hash it replaced: once the repo file changes, the override is ignored.
+  function passwordOverride() {
+    try {
+      const raw = localStorage.getItem(PASSWORD_OVERRIDE_KEY);
+      if (!raw) return null;
+      const saved = JSON.parse(raw);
+      if (saved && /^[0-9a-f]{64}$/.test(saved.hash || "") && saved.baseHash === EXPECTED_PASSWORD_HASH && saved.hash !== EXPECTED_PASSWORD_HASH) return saved;
+    } catch { /* Ignore unreadable local override. */ }
+    return null;
+  }
+
+  function effectivePasswordHash() {
+    const override = passwordOverride();
+    return override ? override.hash : EXPECTED_PASSWORD_HASH;
+  }
+
+  function renderPasswordStatus() {
+    const override = passwordOverride();
+    $("passwordOverrideStatus").textContent = override
+      ? "এই ব্রাউজারে অস্থায়ী নতুন পাসওয়ার্ড চালু আছে, কিন্তু রিপোর admin.js এখনো বদলানো হয়নি — অন্য ডিভাইসে পুরনো পাসওয়ার্ডই চলছে। স্থায়ী করতে নতুন admin.js ডাউনলোড করে রিপোতে প্রতিস্থাপন করুন।"
+      : "";
+    $("clearPasswordOverrideButton").hidden = !override;
+  }
+
+  function passwordProblems(password, currentPassword) {
+    const problems = [];
+    if (password.length < 12) problems.push("কমপক্ষে ১২ অক্ষর");
+    const classes = [/[A-Z]/, /[a-z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(password)).length;
+    if (classes < 3) problems.push("বড় হাতের, ছোট হাতের, সংখ্যা ও চিহ্নের মধ্যে অন্তত তিন ধরনের অক্ষর");
+    if (currentPassword && password === currentPassword) problems.push("বর্তমান পাসওয়ার্ডের থেকে আলাদা পাসওয়ার্ড");
+    return problems;
+  }
 
   function message(text, error = false) {
     $("dashboardStatus").textContent = text;
@@ -181,6 +227,7 @@
     $("loginScreen").hidden = true;
     $("dashboard").hidden = false;
     $("logoutButton").hidden = false;
+    renderPasswordStatus();
     $("dashboardTitle").focus();
     if (!state) await loadInitialData();
   }
@@ -190,12 +237,8 @@
     $("loginButton").disabled = true;
     $("loginStatus").textContent = "যাচাই করা হচ্ছে…";
     try {
-      if (!globalThis.crypto?.subtle) throw new Error("এই ব্রাউজারে নিরাপদ হ্যাশ সুবিধা নেই। HTTPS অথবা localhost-এর সার্ভারে খুলুন।");
-      const bytes = new TextEncoder().encode($("password").value);
-      const digest = await crypto.subtle.digest("SHA-256", bytes);
-      const hash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-      bytes.fill(0);
-      if ($("username").value !== "snv24-admin" || hash !== EXPECTED_PASSWORD_HASH) {
+      const hash = await sha256Hex($("password").value);
+      if ($("username").value !== "snv24-admin" || hash !== effectivePasswordHash()) {
         $("loginStatus").textContent = "ব্যবহারকারীর নাম অথবা পাসওয়ার্ড সঠিক নয়।";
         return;
       }
@@ -400,6 +443,93 @@
     finally { busy = false; setDataEnabled(); }
   });
 
+
+  let updatedAdminJsUrl = null;
+
+  $("newPassword").addEventListener("input", () => {
+    const value = $("newPassword").value;
+    if (!value) { $("passwordStrength").textContent = ""; return; }
+    const problems = passwordProblems(value, $("currentPassword").value);
+    $("passwordStrength").textContent = problems.length
+      ? "আরও লাগবে: " + problems.join(", ") + "।"
+      : "পাসওয়ার্ডের শক্তি ঠিক আছে (" + bn(value.length) + " অক্ষর)।";
+  });
+
+  $("passwordForm").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!signedIn) return;
+    const status = $("passwordStatus");
+    const setStatus = (text, error = false) => { status.textContent = text; status.dataset.error = String(error); };
+    $("changePasswordButton").disabled = true;
+    setStatus("যাচাই করা হচ্ছে…");
+    try {
+      const current = $("currentPassword").value;
+      const next = $("newPassword").value;
+      if (next !== $("confirmPassword").value) throw new Error("নতুন পাসওয়ার্ড দুইবার একই হয়নি। আবার লিখুন।");
+      const problems = passwordProblems(next, current);
+      if (problems.length) throw new Error("নতুন পাসওয়ার্ডে আরও লাগবে: " + problems.join(", ") + "।");
+      if (await sha256Hex(current) !== effectivePasswordHash()) throw new Error("বর্তমান পাসওয়ার্ড সঠিক নয়।");
+      const newHash = await sha256Hex(next);
+      // Build the replacement admin.js from the currently published file so no
+      // other change is lost; only the hash constant is swapped.
+      let downloadReady = false;
+      try {
+        const response = await fetch("admin.js", { cache: "no-store" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const source = await response.text();
+        if (!/EXPECTED_PASSWORD_HASH\s*=\s*"[0-9a-f]{64}"/.test(source)) throw new Error("হ্যাশের জায়গা পাওয়া যায়নি");
+        const updated = source.replace(/(EXPECTED_PASSWORD_HASH\s*=\s*")[0-9a-f]{64}(")/, "$1" + newHash + "$2");
+        if (updatedAdminJsUrl) URL.revokeObjectURL(updatedAdminJsUrl);
+        updatedAdminJsUrl = URL.createObjectURL(new Blob([updated], { type: "text/javascript;charset=utf-8" }));
+        downloadReady = true;
+      } catch { downloadReady = false; }
+      try {
+        localStorage.setItem(PASSWORD_OVERRIDE_KEY, JSON.stringify({ hash: newHash, baseHash: EXPECTED_PASSWORD_HASH, changedAt: new Date().toISOString() }));
+      } catch { /* Download/hash below still allow the permanent change. */ }
+      $("newPasswordHash").value = newHash;
+      $("downloadAdminJsButton").disabled = !downloadReady;
+      $("passwordResult").hidden = false;
+      renderPasswordStatus();
+      setStatus(downloadReady
+        ? "নতুন পাসওয়ার্ড এই ব্রাউজারে চালু হয়েছে। স্থায়ী করতে নিচের ধাপে নতুন admin.js রিপোতে প্রতিস্থাপন করুন — ততক্ষণ অন্য ডিভাইসে পুরনো পাসওয়ার্ড চলবে।"
+        : "নতুন পাসওয়ার্ড এই ব্রাউজারে চালু হয়েছে, কিন্তু admin.js ফাইলটি তৈরি করা যায়নি। নিচের হ্যাশটি কপি করে রিপোর admin.js-এর EXPECTED_PASSWORD_HASH-এ বসিয়ে কমিট করুন — ততক্ষণ অন্য ডিভাইসে পুরনো পাসওয়ার্ড চলবে।");
+      $("passwordResult").scrollIntoView({ block: "center" });
+    } catch (error) { setStatus(error.message, true); }
+    finally {
+      $("currentPassword").value = "";
+      $("newPassword").value = "";
+      $("confirmPassword").value = "";
+      $("passwordStrength").textContent = "";
+      $("changePasswordButton").disabled = false;
+    }
+  });
+
+  $("downloadAdminJsButton").addEventListener("click", () => {
+    if (!signedIn || !updatedAdminJsUrl) return;
+    const link = document.createElement("a");
+    link.href = updatedAdminJsUrl;
+    link.download = "admin.js";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  });
+
+  $("copyHashButton").addEventListener("click", async () => {
+    const field = $("newPasswordHash");
+    if (!field.value) return;
+    try { await navigator.clipboard.writeText(field.value); $("passwordStatus").textContent = "হ্যাশ কপি হয়েছে।"; }
+    catch { field.select(); $("passwordStatus").textContent = "হ্যাশটি নির্বাচন করা হয়েছে; কপি করে নিন।"; }
+  });
+
+  $("clearPasswordOverrideButton").addEventListener("click", () => {
+    if (!signedIn) return;
+    if (!window.confirm("এই ব্রাউজারের অস্থায়ী নতুন পাসওয়ার্ড মুছে ফেলবেন? এরপর এই ব্রাউজারেও রিপোর বর্তমান (পুরনো) পাসওয়ার্ড লাগবে।")) return;
+    try { localStorage.removeItem(PASSWORD_OVERRIDE_KEY); } catch { /* Nothing else to clear. */ }
+    renderPasswordStatus();
+    $("passwordStatus").textContent = "অস্থায়ী পাসওয়ার্ড মোছা হয়েছে। এখন এই ব্রাউজারেও রিপোর বর্তমান পাসওয়ার্ড চলবে।";
+    $("passwordStatus").dataset.error = "false";
+  });
+
   for (const id of ["articleForm", "categoryForm", "tickerForm"]) {
     for (const type of ["input", "change"]) $(id).addEventListener(type, () => { if (signedIn) dirtyForms.add(id); });
   }
@@ -409,3 +539,4 @@
   clearEditor();
   try { if (sessionStorage.getItem(SESSION_KEY) === "1") void showDashboard(); } catch { /* Login remains available. */ }
 })();
+
