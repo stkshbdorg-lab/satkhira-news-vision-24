@@ -561,7 +561,7 @@ const I18N_EN = {
   "সংবাদ, ছবি বা পরামর্শ পাঠাতে যোগাযোগ করুন। প্রাপ্ত তথ্য যাচাই ও সম্পাদকীয় পর্যালোচনা সাপেক্ষে বিবেচিত হবে।": "Contact us to send news, photos or suggestions. Information received is subject to verification and editorial review.",
   "অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা": "Office: BDF Press Club, Brahmarajpur Bazar, Sadar, Satkhira",
   "সংবাদবার্তা": "Newsletter", "অ্যাডমিন লগইন": "Admin login",
-  "সম্পাদক ও প্রকাশক:": "Editor & Publisher:", "জি এম আমিনুল হক": "GM Aminul Haque",
+  "সম্পাদক ও প্রকাশক:": "Editor & Publisher:", "অনলাইন সম্পাদক ও ডিজিটাল মিডিয়া ম্যানেজার:": "Online Editor & Digital Media Manager:", "সাব্বির হোসেন": "Sabbir Hossen", "জি এম আমিনুল হক": "GM Aminul Haque",
   "মোবাইল:": "Mobile:", "ইমেইল:": "Email:", "সর্বস্বত্ব সংরক্ষিত ©": "All rights reserved ©",
   "উপরে ফিরুন": "Back to top", "মূল সংবাদে যান": "Skip to main news",
   "বন্ধ করুন": "Close", "প্রচ্ছদ": "Home", "সংবাদ": "News",
