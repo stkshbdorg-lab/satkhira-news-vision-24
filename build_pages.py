@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate per-article pages, policy pages, sitemap, robots and RSS from data/news.json.
 Run after publishing a new article: python3 build_pages.py"""
-import json, pathlib, html, datetime
+import json, pathlib, html, datetime, hashlib
 ROOT=pathlib.Path(__file__).parent
 BASE='https://stkshbdorg-lab.github.io/satkhira-news-vision-24'
 data=json.loads((ROOT/'data/news.json').read_text())
@@ -82,9 +82,9 @@ def list_page(title, items, slug):
     (ROOT/'pages'/f'{slug}.html').write_text(page)
 list_page('আর্কাইভ — সব সংবাদ', arts, 'archive')
 for cat in sorted({a['category'] for a in arts}):
-    list_page(cat+' বিভাগের সংবাদ', [a for a in arts if a['category']==cat], 'category-'+cat)
+    list_page(cat+' বিভাগের সংবাদ', [a for a in arts if a['category']==cat], 'category-'+hashlib.md5(cat.encode()).hexdigest()[:8])
 for author in sorted({a['author'] for a in arts}):
-    list_page(author+'-এর লেখা', [a for a in arts if a['author']==author], 'author-'+author.replace(' ','-'))
+    list_page(author+'-এর লেখা', [a for a in arts if a['author']==author], 'author-'+hashlib.md5(author.encode()).hexdigest()[:8])
 ep=HEAD.format(title='ই-পেপার',desc='সাতক্ষীরা নিউজ ভিশন ২৪ ই-পেপার',url=f'{BASE}/pages/epaper.html',image=f'{BASE}/assets/cover.jpg',ogtype='website',prefix='../',extra='')
 ep+='<main class="wrap"><article class="policy-page"><h1>ই-পেপার</h1><p>ছাপা সংস্করণের পিডিএফ এখানে প্রকাশ করা হবে। প্রথম সংস্করণ প্রকাশিত হলে এই পাতা থেকেই পড়া ও ডাউনলোড করা যাবে।</p><p>ততক্ষণে অনলাইন সংস্করণের সব সংবাদ <a href="archive.html">আর্কাইভে</a> পড়ুন।</p></article></main>'+FOOT.format(prefix='../')
 (ROOT/'pages'/'epaper.html').write_text(ep)
