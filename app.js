@@ -53,6 +53,7 @@ function updateDhakaTime() {
   const en = document.documentElement.lang === "en";
   $("todayDate").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now) : dateFormatter.format(now);
   $("todayDate").dateTime = now.toISOString();
+  if (!en) { try { $("todayDate").textContent += " · " + new Intl.DateTimeFormat("bn-BD-u-ca-beng", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(now); } catch {} }
   $("liveClock").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now) : clockFormatter.format(now);
   $("liveClock").dateTime = now.toISOString();
   $("year").textContent = new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", { timeZone: "Asia/Dhaka", year: "numeric" }).format(now);
@@ -138,13 +139,13 @@ function renderHero() {
   const image = validImagePath(featured.image) ? featured.image : "assets/cover.jpg";
   $("heroSection").innerHTML = '<div class="hero"><article class="story featured">' +
     '<figure class="featured-figure"><img src="' + esc(image) + '" alt="' + esc(featured.image && !featured.sample ? featured.title : "সাতক্ষীরা নিউজ ভিশন ২৪-এর পরিচিতিচিত্র") + '" width="1640" height="924" fetchpriority="high">' +
-    '<figcaption>' + (featured.image && !featured.sample ? 'সংবাদের ছবি' : 'পোর্টালের পরিচিতিচিত্র') + (featured.sample ? ' · নমুনা সংবাদ' : '') + '</figcaption></figure>' +
+    '<figcaption>' + esc(featured.imageCaption || 'সংবাদের ছবি') + (featured.imageCredit ? ' · ছবি: ' + esc(featured.imageCredit) : '') + '</figcaption></figure>' +
     categoryHtml(featured) + '<h2>' + storyLink(featured) + '</h2><p class="excerpt">' + esc(featured.excerpt) + '</p>' +
     '<p class="meta">' + esc(featured.author) + ' · ' + dateHtml(featured.publishedAt || featured.date) + '</p></article>' +
     '<aside class="hero-sidebar" aria-label="আরও সংবাদ"><h2 class="sidebar-title">এক নজরে <span>বিভাগের নির্বাচিত লেখা</span></h2>' +
-    side.map((article, index) => '<article class="story brief"><span class="brief-number" aria-hidden="true">' + bnNumber(index + 1).padStart(2, "০") +
-      '</span><div>' + categoryHtml(article) + '<h3>' + storyLink(article) + '</h3><p class="meta">' + dateHtml(article.publishedAt || article.date) + '</p></div></article>').join("") +
-    '<div class="sidebar-note"><strong>আপনার সঙ্গে, আপনার এলাকায়</strong>সাতক্ষীরার মাটি ও মানুষের কথা, সবার আগে সবার কাছে।</div></aside></div>';
+    side.map((article) => '<article class="story brief brief-thumb"><img src="' + esc(validImagePath(article.image) ? article.image : "assets/cover.jpg") + '" alt="" loading="lazy"><div>' + categoryHtml(article) + '<h3>' + storyLink(article) + '</h3><p class="meta">' + dateHtml(article.publishedAt || article.date) + '</p></div></article>').join("") +
+    '<div class="sidebar-note"><strong>আপনার সঙ্গে, আপনার এলাকায়</strong>সাতক্ষীরার মাটি ও মানুষের কথা, সবার আগে সবার কাছে।</div></aside></div>' +
+    '<div class="photo-strip" aria-label="ছবিতে সংবাদ">' + allArticles.slice(0, 4).map((article) => '<a class="strip-item" href="news/' + esc(encodeURIComponent(article.id)) + '.html"><img src="' + esc(validImagePath(article.image) ? article.image : "assets/cover.jpg") + '" alt="" loading="lazy"><span>' + esc(article.title) + '</span></a>').join("") + '</div>';
 }
 
 function closeMenu(restoreFocus = false) {
