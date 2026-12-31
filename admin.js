@@ -299,7 +299,7 @@
     editingId = article.id;
     $("editorTitle").textContent = "সংবাদ সম্পাদনা করুন";
     $("editingId").textContent = "সংবাদের স্থায়ী পরিচয়: " + article.id;
-    for (const [id, key] of [["articleTitle", "title"], ["articleCategory", "category"], ["articleExcerpt", "excerpt"], ["articleImage", "image"], ["articleKind", "kind"]]) $(id).value = article[key] || "";
+    for (const [id, key] of [["articleTitle", "title"], ["articleCategory", "category"], ["articleExcerpt", "excerpt"], ["articleImage", "image"], ["articleKind", "kind"], ["articleCaption", "imageCaption"], ["articleCredit", "imageCredit"], ["articleUpdated", "updatedAt"], ["articleVideo", "videoId"]]) $(id).value = article[key] || "";
     const authorRoles = ["নিজস্ব প্রতিনিধি", "স্টাফ রিপোর্টার", "নিজস্ব প্রতিবেদক", "সাতক্ষীরা প্রতিনিধি"];
     const matchedRole = authorRoles.find((role) => (article.author || "").startsWith(role + " "));
     $("articleAuthorRole").value = matchedRole || "";
@@ -328,6 +328,7 @@
       const image = $("articleImage").value.trim();
       if (image && !validImagePath(image)) throw new Error("ছবির নিরাপদ আপেক্ষিক পথ দিন, যেমন assets/news-photo.jpg।");
       if (image) article.image = image; else delete article.image;
+      for (const [id, key] of [["articleCaption", "imageCaption"], ["articleCredit", "imageCredit"], ["articleUpdated", "updatedAt"], ["articleVideo", "videoId"]]) { const v = $(id).value.trim(); if (v) article[key] = v; else delete article[key]; }
       const kind = $("articleKind").value;
       if (kind) article.kind = kind; else delete article.kind;
       const localTime = $("articlePublished").value;
