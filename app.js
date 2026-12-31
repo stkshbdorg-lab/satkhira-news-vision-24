@@ -624,7 +624,14 @@ const I18N_PATTERNS = [
   [/খোঁজা হচ্ছে:/g, "Searching:"],
   [/সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়/g, "Satkhira News Vision 24 — Always in search of the truth"],
   [/পরিষ্কার আকাশ/g, "Clear sky"], [/আংশিক মেঘলা/g, "Partly cloudy"], [/মেঘলা/g, "Cloudy"],
-  [/বজ্রসহ বৃষ্টি/g, "Thunderstorms"], [/ভারী বৃষ্টি/g, "Heavy rain"], [/হালকা বৃষ্টি/g, "Light rain"], [/কুয়াশা/g, "Fog"], [/সূর্যোদয়/g, "Sunrise"], [/সূর্যাস্ত/g, "Sunset"], [/চাঁদের আলোকিত অংশ/g, "Moon illumination"], [/জীবনযাপনের পরামর্শ/g, "Lifestyle tips"], [/অমাবস্যা/g, "New moon"], [/পূর্ণিমা/g, "Full moon"], [/প্রথম চতুর্থাংশ/g, "First quarter"], [/শেষ চতুর্থাংশ/g, "Last quarter"]
+  [/বজ্রসহ বৃষ্টি/g, "Thunderstorms"], [/ভারী বৃষ্টি/g, "Heavy rain"], [/হালকা বৃষ্টি/g, "Light rain"], [/কুয়াশা/g, "Fog"], [/সূর্যোদয়/g, "Sunrise"], [/সূর্যাস্ত/g, "Sunset"], [/চাঁদের আলোকিত অংশ/g, "Moon illumination"], [/জীবনযাপনের পরামর্শ/g, "Lifestyle tips"], [/অমাবস্যা/g, "New moon"], [/পূর্ণিমা/g, "Full moon"], [/প্রথম চতুর্থাংশ/g, "First quarter"], [/শেষ চতুর্থাংশ/g, "Last quarter"], [/নিজস্ব প্রতিনিধি/g, "Own Correspondent"], [/স্টাফ রিপোর্টার/g, "Staff Reporter"],
+  [/UV রশ্মি খুব বেশি — রোদে সতর্ক থাকুন/g, "Very high UV — take care in the sun"], [/UV রশ্মি মাঝারি/g, "Moderate UV index"], [/UV রশ্মি কম/g, "Low UV index"],
+  [/গাড়ি ধোয়ার জন্য উপযুক্ত নয়/g, "Not suitable for car washing"], [/গাড়ি ধোয়ার জন্য উপযুক্ত/g, "Suitable for car washing"],
+  [/ঘরের ভেতরে ব্যায়াম ভালো/g, "Indoor workout is better"], [/বাইরে ব্যায়ামের জন্য উপযুক্ত/g, "Suitable for outdoor workout"],
+  [/যান চলাচলে সতর্কতা দরকার/g, "Caution needed in traffic"], [/যান চলাচলের অবস্থা ভালো/g, "Good traffic conditions"],
+  [/ভ্রমণের জন্য উপযুক্ত নয়/g, "Not suitable for a trip"], [/ভ্রমণের জন্য উপযুক্ত/g, "Suitable for a trip"],
+  [/মশা থাকতে পারে/g, "Some mosquitoes"], [/মশা কম থাকার সম্ভাবনা/g, "Few mosquitoes expected"],
+  [/ডিসেম্বর/g, "December"], [/জানুয়ারি/g, "January"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
@@ -636,6 +643,7 @@ function snvTranslateText(text) {
   if (I18N_EN[trimmed]) return text.replace(trimmed, I18N_EN[trimmed]);
   let out = text;
   for (const [pattern, replacement] of I18N_PATTERNS) out = out.replace(pattern, replacement);
+  out = out.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
   return out;
 }
 function snvApplyLang() {
