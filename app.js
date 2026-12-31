@@ -86,12 +86,18 @@ function dateHtml(value) {
   return '<time datetime="' + esc(ascii) + '">' + esc(label) + '</time>';
 }
 
+function langNow() { try { return localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { return "bn"; } }
 function titleFor(article) {
+  if (langNow() === "en" && article.titleEn) return article.titleEn;
   return article.sample && !article.title.includes("নমুনা সংবাদ") ? "নমুনা সংবাদ: " + article.title : article.title;
+}
+function excerptFor(article) {
+  return langNow() === "en" && article.excerptEn ? article.excerptEn : article.excerpt;
 }
 
 function storyLink(article) {
-  return '<a class="story-link" href="news/' + esc(encodeURIComponent(article.id)) + '.html">' + esc(titleFor(article)) + '</a>';
+  const suffix = langNow() === "en" && article.bodyEn ? "-en" : "";
+  return '<a class="story-link" href="news/' + esc(encodeURIComponent(article.id)) + suffix + '.html">' + esc(titleFor(article)) + '</a>';
 }
 
 function categoryHtml(article) {
@@ -118,7 +124,7 @@ function mediaHtml(article) {
 
 function cardHtml(article, level = 3) {
   return '<article class="story card">' + mediaHtml(article) + '<div class="card-top">' + categoryHtml(article) + '</div>' +
-    '<h' + level + '>' + storyLink(article) + '</h' + level + '><p class="excerpt">' + esc(article.excerpt) + '</p>' +
+    '<h' + level + '>' + storyLink(article) + '</h' + level + '><p class="excerpt">' + esc(excerptFor(article)) + '</p>' +
     '<p class="meta">' + esc(article.author) + ' · ' + dateHtml(article.publishedAt || article.date) + '</p></article>';
 }
 
@@ -153,7 +159,7 @@ function renderHero() {
   $("heroSection").innerHTML = '<div class="hero"><article class="story featured">' +
     '<figure class="featured-figure"><img src="' + esc(image) + '" alt="' + esc(featured.image && !featured.sample ? featured.title : "সাতক্ষীরা নিউজ ভিশন ২৪-এর পরিচিতিচিত্র") + '" width="1640" height="924" fetchpriority="high">' +
     '<figcaption>' + esc(featured.imageCaption || 'সংবাদের ছবি') + (featured.imageCredit ? ' · ছবি: ' + esc(featured.imageCredit) : '') + '</figcaption></figure>' +
-    categoryHtml(featured) + '<h2>' + storyLink(featured) + '</h2><p class="excerpt">' + esc(featured.excerpt) + '</p>' +
+    categoryHtml(featured) + '<h2>' + storyLink(featured) + '</h2><p class="excerpt">' + esc(excerptFor(featured)) + '</p>' +
     '<p class="meta">' + esc(featured.author) + ' · ' + dateHtml(featured.publishedAt || featured.date) + '</p></article>' +
     '<aside class="hero-sidebar" aria-label="আরও সংবাদ"><h2 class="sidebar-title">এক নজরে <span>বিভাগের নির্বাচিত লেখা</span></h2>' +
     side.map((article) => '<article class="story brief brief-thumb"><img src="' + esc(validImagePath(article.image) ? article.image : "assets/cover.jpg") + '" alt="" loading="lazy"><div>' + categoryHtml(article) + '<h3>' + storyLink(article) + '</h3><p class="meta">' + dateHtml(article.publishedAt || article.date) + '</p></div></article>').join("") +
@@ -446,7 +452,7 @@ async function loadNews() {
     const categories = ["সব", ...allCategories];
     $("navList").innerHTML = categories.filter((c)=>c==="সব"||allArticles.some((a)=>a.category===c)).map((category) => '<li><button type="button" data-cat="' + esc(category) + '" aria-pressed="false">' + (category === "সব" ? "প্রচ্ছদ" : esc(category)) + '</button></li>').join("");
     const ticker = Array.isArray(data.ticker) ? data.ticker.filter((item) => typeof item === "string" && item.trim()) : [];
-    const headlines = ticker.length ? ticker : allArticles.slice(0, 4).map(titleFor);
+    const headlines = langNow() === "en" ? allArticles.slice(0, 5).map(titleFor) : (ticker.length ? ticker : allArticles.slice(0, 4).map(titleFor));
     if (headlines.length) $("tickerMove").innerHTML = [false, true].map((duplicate) => headlines.map((headline) => '<span' + (duplicate ? ' aria-hidden="true"' : '') + '>' + esc(headline) + '</span>').join("")).join("");
     loadState = "ready";
     renderHero();
@@ -726,6 +732,7 @@ if (snvLangToggle) snvLangToggle.addEventListener("click", () => {
   try { localStorage.setItem("snv24-lang", snvLang); } catch { /* keep in-memory */ }
   snvApplyLang();
   updateDhakaTime();
+  if (typeof allArticles !== "undefined" && allArticles.length) { renderHero(); renderCategories(); renderSidebars(); applyFilters(); snvApplyLang(); }
 });
 if (snvLang === "en") snvApplyLang();
 
