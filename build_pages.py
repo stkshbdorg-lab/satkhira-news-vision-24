@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Generate per-article pages, policy pages, sitemap, robots and RSS from data/news.json.
+Run after publishing a new article: python3 build_pages.py"""
+import json, pathlib, html, datetime
+ROOT=pathlib.Path(__file__).parent
+BASE='https://stkshbdorg-lab.github.io/satkhira-news-vision-24'
+data=json.loads((ROOT/'data/news.json').read_text())
+arts=sorted(data['articles'], key=lambda a:a.get('publishedAt',''), reverse=True)
+def esc(s): return html.escape(str(s), quote=True)
+HEAD='''<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | সাতক্ষীরা নিউজ ভিশন ২৪</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="{ogtype}">
+<meta property="og:site_name" content="সাতক্ষীরা নিউজ ভিশন ২৪">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{image}">
+<meta property="og:url" content="{url}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{prefix}assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{prefix}style.css?v=20261231d">
+{extra}</head><body>
+<header><div class="wrap masthead"><a class="brand" href="{prefix}"><img class="logo" src="{prefix}assets/logo.jpg" alt="" width="76" height="76"><div><h1>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></h1><p class="tagline">সত্যের সন্ধানে সবসময়।</p></div></a></div></header>
+'''
+FOOT='''<footer><div class="wrap footer-in"><div class="footer-brand"><strong>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></strong><p>সত্যের সন্ধানে সবসময়।</p>
+<nav class="footer-links"><a href="{prefix}">প্রচ্ছদ</a><a href="{prefix}pages/privacy.html">গোপনীয়তা নীতি</a><a href="{prefix}pages/correction.html">সংশোধনী নীতি</a><a href="{prefix}pages/advertising.html">বিজ্ঞাপন</a><a href="{prefix}pages/team.html">আমাদের টিম</a></nav></div>
+<address><p>সম্পাদক ও প্রকাশক: <strong>জি এম আমিনুল হক</strong></p><p>অনলাইন সম্পাদক ও ডিজিটাল মিডিয়া ম্যানেজার: <strong>সাব্বির হোসেন</strong></p>
+<p>অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা</p><p>মোবাইল: <a href="tel:+8801712336612">০১৭১২৩৩৬৬১২</a></p>
+<p>ইমেইল: <a href="mailto:satkhiranewsvision24@gmail.com">satkhiranewsvision24@gmail.com</a></p></address></div>
+<div class="wrap copyright"><span>সর্বস্বত্ব সংরক্ষিত © সাতক্ষীরা নিউজ ভিশন ২৪</span></div></footer></body></html>'''
+(ROOT/'news').mkdir(exist_ok=True); (ROOT/'pages').mkdir(exist_ok=True)
+for a in arts:
+    url=f"{BASE}/news/{a['id']}.html"; img=f"{BASE}/{a.get('image','assets/cover.jpg')}"
+    schema=json.dumps({"@context":"https://schema.org","@type":"NewsArticle","headline":a['title'],"description":a['excerpt'],
+      "image":[img],"datePublished":a.get('publishedAt',''),"author":{"@type":"Person","name":a['author']},
+      "publisher":{"@type":"Organization","name":"সাতক্ষীরা নিউজ ভিশন ২৪"}},ensure_ascii=False)
+    rel=[x for x in arts if x['id']!=a['id']][:4]
+    body=''.join(f"<p>{esc(p)}</p>" for p in a['body'])
+    upd=f" · হালনাগাদ: {esc(a['updatedAt'])}" if a.get('updatedAt') else ''
+    cap=esc(a.get('imageCaption') or 'সংবাদের ছবি')+(f" · ছবি: {esc(a['imageCredit'])}" if a.get('imageCredit') else '')
+    tags=' '.join(f'<span class="trend-chip">{esc(t)}</span>' for t in a.get('tags',[]))
+    relhtml=''.join(f'<article class="story card"><p class="card-cat">{esc(x["category"])}</p><h3><a href="{x["id"]}.html">{esc(x["title"])}</a></h3><p class="meta">{esc(x["author"])} · {esc(x["date"])}</p></article>' for x in rel)
+    page=HEAD.format(title=esc(a['title']),desc=esc(a['excerpt']),url=url,image=img,ogtype='article',prefix='../',
+        extra=f'<script type="application/ld+json">{schema}</script>')
+    page+=f'''<main class="wrap"><article class="article-page">
+<p class="card-cat">{esc(a['category'])}</p><h1>{esc(a['title'])}</h1>
+<p class="standfirst">{esc(a['excerpt'])}</p>
+<p class="meta">{esc(a['author'])} · প্রকাশ: {esc(a['date'])}{upd} · বাংলাদেশ সময়</p>
+<figure><img src="../{esc(a.get('image','assets/cover.jpg'))}" alt="{esc(a['title'])}"><figcaption>{cap}</figcaption></figure>
+<div class="body">{body}</div>
+<p>{tags}</p>
+<section class="share-area"><p class="share-label">সংবাদটি শেয়ার করুন</p><div class="share-buttons">
+<a class="outline-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={url}">ফেসবুক</a>
+<a class="outline-btn" target="_blank" rel="noopener" href="https://wa.me/?text={esc(a['title'])}%20{url}">হোয়াটসঅ্যাপ</a>
+<a class="outline-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={esc(a['title'])}&url={url}">X</a>
+<button class="primary-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('{url}');this.textContent='লিংক কপি হয়েছে'">লিংক কপি করুন</button>
+<button class="outline-btn" onclick="window.print()">মুদ্রণ করুন</button></div></section>
+<section class="related-section"><h3 class="ruled-title">সম্পর্কিত সংবাদ</h3><div class="related-grid">{relhtml}</div></section>
+</article></main>'''+FOOT.format(prefix='../')
+    (ROOT/'news'/f"{a['id']}.html").write_text(page)
+POLICIES={
+ 'privacy':('গোপনীয়তা নীতি',['সাতক্ষীরা নিউজ ভিশন ২৪ পাঠকের ব্যক্তিগত তথ্যের গোপনীয়তাকে সম্মান করে। এই ওয়েবসাইটে সংবাদ পড়ার জন্য কোনো নিবন্ধন বা ব্যক্তিগত তথ্য দেওয়ার প্রয়োজন হয় না।','আপনি ইমেইল বা ফোনে যোগাযোগ করলে সেই তথ্য শুধু আপনার বার্তার উত্তর দেওয়ার কাজে ব্যবহার করা হবে, তৃতীয় পক্ষের কাছে বিক্রি বা হস্তান্তর করা হবে না।','সাইটে ভাষা ও রাতের মোডের পছন্দ আপনার ব্রাউজারেই সংরক্ষিত থাকে। আবহাওয়া ও নামাজের সময়ের তথ্য বাইরের সেবা থেকে আসে।','গোপনীয়তা বিষয়ে প্রশ্ন থাকলে লিখুন: satkhiranewsvision24@gmail.com']),
+ 'correction':('সংশোধনী নীতি',['ভুল হলে তা স্বীকার করে সংশোধন করাই আমাদের নীতি। কোনো সংবাদে তথ্যগত ভুল ধরা পড়লে যাচাই করে দ্রুত সংশোধন করা হবে এবং সংশোধনের কথা সংবাদের সঙ্গে উল্লেখ থাকবে।','কারও বিরুদ্ধে অভিযোগের সংবাদে সংশ্লিষ্ট পক্ষের বক্তব্য নেওয়ার চেষ্টা করা হয়। আপনার সম্পর্কে প্রকাশিত কোনো তথ্য ভুল মনে হলে প্রমাণসহ আমাদের জানান।','সংশোধনীর অনুরোধ পাঠান: satkhiranewsvision24@gmail.com অথবা মোবাইল ০১৭১২৩৩৬৬১২।']),
+ 'advertising':('বিজ্ঞাপন',['সাতক্ষীরা নিউজ ভিশন ২৪-এ বিজ্ঞাপন দিতে চাইলে যোগাযোগ করুন। প্রচ্ছদ ও সংবাদের পাতায় বিজ্ঞাপনের জায়গা রয়েছে, সব বিজ্ঞাপনে "বিজ্ঞাপন" লেখা থাকে।','বিজ্ঞাপনের বিষয়বস্তু সম্পাদকীয় নীতির সঙ্গে সাংঘর্ষিক হলে তা প্রকাশ করা হবে না। বিজ্ঞাপনকে সংবাদ হিসেবে চালানো হয় না।','যোগাযোগ: মোবাইল ০১৭১২৩৩৬৬১২, ইমেইল satkhiranewsvision24@gmail.com, অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা।']),
+ 'team':('আমাদের টিম',['সম্পাদক ও প্রকাশক: জি এম আমিনুল হক।','অনলাইন সম্পাদক ও ডিজিটাল মিডিয়া ম্যানেজার: সাব্বির হোসেন।','স্টাফ রিপোর্টার: রুহুল আমিন, মিজানুর রহমান শিমুল।','অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা। মোবাইল: ০১৭১২৩৩৬৬১২। ইমেইল: satkhiranewsvision24@gmail.com।','আপনার এলাকার সংবাদ, ছবি বা পরামর্শ পাঠাতে যোগাযোগ করুন। প্রাপ্ত তথ্য যাচাই ও সম্পাদকীয় পর্যালোচনা সাপেক্ষে প্রকাশিত হবে।'])}
+for slug,(title,paras) in POLICIES.items():
+    page=HEAD.format(title=title,desc=paras[0][:150],url=f'{BASE}/pages/{slug}.html',image=f'{BASE}/assets/cover.jpg',ogtype='website',prefix='../',extra='')
+    page+=f'<main class="wrap"><article class="policy-page"><h1>{title}</h1>'+''.join(f'<p>{esc(p)}</p>' for p in paras)+'</article></main>'+FOOT.format(prefix='../')
+    (ROOT/'pages'/f'{slug}.html').write_text(page)
+urls=[f'{BASE}/']+[f"{BASE}/news/{a['id']}.html" for a in arts]+[f'{BASE}/pages/{s}.html' for s in POLICIES]
+(ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc></url>\n' for u in urls)+'</urlset>\n')
+(ROOT/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {BASE}/sitemap.xml\n')
+items=''
+for a in arts:
+    try: pub=datetime.datetime.fromisoformat(a['publishedAt']).strftime('%a, %d %b %Y %H:%M:%S %z')
+    except Exception: pub=''
+    items+=f"<item><title>{esc(a['title'])}</title><link>{BASE}/news/{a['id']}.html</link><description>{esc(a['excerpt'])}</description><pubDate>{pub}</pubDate><category>{esc(a['category'])}</category></item>\n"
+(ROOT/'rss.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>সাতক্ষীরা নিউজ ভিশন ২৪</title><link>{BASE}/</link>
+<description>সত্যের সন্ধানে সবসময়</description><language>bn</language>{items}</channel></rss>\n''')
+print('generated',len(arts),'article pages,',len(POLICIES),'policy pages, sitemap, robots, rss')
