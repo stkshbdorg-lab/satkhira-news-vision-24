@@ -626,7 +626,27 @@ const I18N_EN = {
   // Sections
   "সাতক্ষীরা": "Satkhira", "জাতীয়": "National", "রাজনীতি": "Politics", "সমাজ": "Society",
   "শিক্ষা": "Education", "খেলাধুলা": "Sports", "কৃষি": "Agriculture", "মতামত": "Opinion",
-  "ছবি": "Photos", "ভিডিও": "Video", "ছবির খবর": "Photo news"
+  "ছবি": "Photos", "ভিডিও": "Video", "ছবির খবর": "Photo news",
+  "আলোচিত বিষয়": "Trending topics", "বিজ্ঞাপন": "Advertisement",
+  "এই জায়গায় বিজ্ঞাপন দিতে যোগাযোগ করুন:": "To advertise here, contact:",
+  "সম্পাদকের পছন্দ": "Editor's choice", "সম্পাদকীয় বাছাই": "Editorial selection",
+  "নামাজের সময়": "Prayer times", "সাতক্ষীরা, আজ": "Satkhira, today",
+  "ফজর": "Fajr", "জোহর": "Dhuhr", "আসর": "Asr", "মাগরিব": "Maghrib", "এশা": "Isha",
+  "সময় লোড হচ্ছে…": "Loading times…", "নামাজের সময় এখন লোড করা যাচ্ছে না।": "Prayer times are unavailable right now.",
+  "আমার উপজেলার খবর": "News from my upazila", "উপজেলা বেছে খবর খুঁজুন": "Choose an upazila to find news",
+  "উপজেলা বাছুন": "Choose upazila", "বাছাই করলে ওই উপজেলার নামে খবর খোঁজা হবে।": "Choosing one searches news by that upazila's name.",
+  "জরুরি নম্বর": "Emergency numbers", "সারা দেশে": "Nationwide",
+  "জাতীয় জরুরি সেবা": "National emergency service", "ফায়ার সার্ভিস": "Fire service",
+  "স্বাস্থ্য বাতায়ন": "Health helpline", "নারী ও শিশু নির্যাতন প্রতিরোধ": "Women & child abuse prevention",
+  "দুদক হটলাইন": "Anti-corruption hotline",
+  "গোপনীয়তা নীতি": "Privacy policy", "সংশোধনী নীতি": "Correction policy",
+  "আমাদের টিম": "Our team", "ইমেইল": "Email", "আর্কাইভ": "Archive", "ই-পেপার": "E-paper",
+  "ছবিতে সংবাদ": "News in photos", "সদর": "Sadar", "দেবহাটা": "Debhata", "কালীগঞ্জ": "Kaliganj",
+  "শ্যামনগর": "Shyamnagar", "আশাশুনি": "Assasuni", "তালা": "Tala", "কলারোয়া": "Kalaroa",
+  "সাতক্ষীরা সদর": "Satkhira Sadar", "মিজানুর রহমান শিমুল": "Mizanur Rahman Shimul",
+  "তাকদীর আহসান রুবেল": "Takdir Ahsan Rubel", "রুহুল আমিন": "Ruhul Amin",
+  "সর্বশেষ শিরোনাম": "Latest headlines", "শিরোনামের চলাচল থামান": "Pause headline ticker",
+  "উপকারী তথ্য": "Useful information", "মোবাইল নেভিগেশন": "Mobile navigation"
 };
 const I18N_PATTERNS = [
   [/সাতক্ষীরার আবহাওয়া:/g, "Satkhira weather:"], [/°সে\./g, "°C"],
@@ -645,7 +665,8 @@ const I18N_PATTERNS = [
   [/যান চলাচলে সতর্কতা দরকার/g, "Caution needed in traffic"], [/যান চলাচলের অবস্থা ভালো/g, "Good traffic conditions"],
   [/ভ্রমণের জন্য উপযুক্ত নয়/g, "Not suitable for a trip"], [/ভ্রমণের জন্য উপযুক্ত/g, "Suitable for a trip"],
   [/মশা থাকতে পারে/g, "Some mosquitoes"], [/মশা কম থাকার সম্ভাবনা/g, "Few mosquitoes expected"],
-  [/ডিসেম্বর/g, "December"], [/জানুয়ারি/g, "January"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
+  [/ডিসেম্বর/g, "December"], [/জানুয়ারি/g, "January"], [/ফেব্রুয়ারি/g, "February"], [/মার্চ/g, "March"], [/এপ্রিল/g, "April"], [/মে/g, "May"], [/জুন/g, "June"], [/জুলাই/g, "July"], [/আগস্ট/g, "August"], [/সেপ্টেম্বর/g, "September"], [/অক্টোবর/g, "October"], [/নভেম্বর/g, "November"],
+  [/,\s*এ\s+(\d)/g, ", at $1"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
