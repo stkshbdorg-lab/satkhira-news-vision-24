@@ -525,12 +525,13 @@ const I18N_EN = {
   "সাতক্ষীরা নিউজ ভিশন ২৪": "Satkhira News Vision 24",
   "সত্যের সন্ধানে সবসময়।": "Always in search of the truth.",
   "সাতক্ষীরার মাটি, মানুষের কথা": "Satkhira's soil, people's voice",
-  "শীঘ্রই আসছে": "Coming soon", "আমাদের সম্পর্কে": "About us", "যোগাযোগ": "Contact",
+  "অনলাইন সংস্করণ": "Online edition", "আমাদের সম্পর্কে": "About us", "যোগাযোগ": "Contact",
   "রাতের মোড": "Night mode", "দিনের মোড": "Day mode", "ঢাকা": "Dhaka",
   "সংবাদ বিভাগ": "News sections", "খুঁজুন": "Search", "সর্বশেষ": "Latest",
   "থামান": "Pause", "চালান": "Play", "পাঠকের অবগতির জন্য": "For our readers",
-  "সাতক্ষীরা নিউজ ভিশন ২৪ শীঘ্রই আসছে": "Satkhira News Vision 24 is coming soon",
-  "। সংবাদ প্রকাশ শুরু হলে এখানেই পড়তে পারবেন।": ". Once publishing begins, you can read the news right here.",
+  "সাতক্ষীরা নিউজ ভিশন ২৪-এর অনলাইন পোর্টাল": "The Satkhira News Vision 24 online portal",
+  "চালু হয়েছে": "is now live",
+  "। এখন থেকে এখানেই নিয়মিত সংবাদ পড়তে পারবেন।": ". You can now read regular news updates right here.",
   "বিভাগ থেকে বেছে পড়ুন": "Browse by section", "সকল সংবাদ": "All news",
   "সকল নমুনা সংবাদ": "All sample news", "সংবাদ লোড হচ্ছে…": "Loading news…",
   "শিরোনাম, বিভাগ বা বিষয় লিখুন…": "Type a headline, section or topic…",
@@ -555,8 +556,8 @@ const I18N_EN = {
   "ইমেইলে আগ্রহ জানান": "Register interest by email",
   "আমাদের অঙ্গীকার": "Our commitment", "শিকড়ে সাতক্ষীরা,": "Rooted in Satkhira,",
   "দৃষ্টিতে বাংলাদেশ।": "eyes on Bangladesh.",
-  "সত্যের সন্ধানে সবসময়। স্থানীয় মানুষের কথা, জনজীবন ও জনস্বার্থের সংবাদ পাঠকের কাছে পৌঁছে দেওয়ার লক্ষ্য নিয়ে প্রস্তুত হচ্ছে সাতক্ষীরা নিউজ ভিশন ২৪।": "Always in search of the truth. Satkhira News Vision 24 is preparing to bring local voices, public life and public-interest news to its readers.",
-  "পোর্টালটি শীঘ্রই আসছে।": "The portal is coming soon.",
+  "সত্যের সন্ধানে সবসময়। স্থানীয় মানুষের কথা, জনজীবন ও জনস্বার্থের সংবাদ পাঠকের কাছে পৌঁছে দেওয়ার লক্ষ্য নিয়ে কাজ করছে সাতক্ষীরা নিউজ ভিশন ২৪।": "Always in search of the truth. Satkhira News Vision 24 works to bring local voices, public life and public-interest news to its readers.",
+  "অনলাইন পোর্টালটি এখন চালু।": "The online portal is now live.",
   "পাঠকের সঙ্গে সংযোগ": "Connect with readers", "আপনার এলাকার কথা জানান": "Tell us about your area",
   "সংবাদ, ছবি বা পরামর্শ পাঠাতে যোগাযোগ করুন। প্রাপ্ত তথ্য যাচাই ও সম্পাদকীয় পর্যালোচনা সাপেক্ষে বিবেচিত হবে।": "Contact us to send news, photos or suggestions. Information received is subject to verification and editorial review.",
   "অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা": "Office: BDF Press Club, Brahmarajpur Bazar, Sadar, Satkhira",
@@ -596,7 +597,7 @@ const I18N_PATTERNS = [
   [/এই মুহূর্তে আবহাওয়ার তথ্য পাওয়া যাচ্ছে না। ইন্টারনেট সংযোগ পরীক্ষা করে আবার দেখুন।/g, "Weather data is unavailable right now. Check your connection and try again."],
   [/টি সংবাদ/g, " news items"], [/বিভাগের সংবাদ/g, " news"], [/বিভাগ:/g, "Section:"], [/সব বিভাগ/g, "All sections"],
   [/খোঁজা হচ্ছে:/g, "Searching:"],
-  [/সাতক্ষীরা নিউজ ভিশন ২৪ শীঘ্রই আসছে — সত্যের সন্ধানে সবসময়/g, "Satkhira News Vision 24 is coming soon — Always in search of the truth"],
+  [/সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়/g, "Satkhira News Vision 24 — Always in search of the truth"],
   [/পরিষ্কার আকাশ/g, "Clear sky"], [/আংশিক মেঘলা/g, "Partly cloudy"], [/মেঘলা/g, "Cloudy"],
   [/বজ্রসহ বৃষ্টি/g, "Thunderstorms"], [/ভারী বৃষ্টি/g, "Heavy rain"], [/হালকা বৃষ্টি/g, "Light rain"], [/কুয়াশা/g, "Fog"]
 ];
@@ -659,3 +660,4 @@ if (snvLangToggle) snvLangToggle.addEventListener("click", () => {
   updateDhakaTime();
 });
 if (snvLang === "en") snvApplyLang();
+
