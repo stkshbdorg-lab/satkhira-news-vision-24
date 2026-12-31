@@ -66,10 +66,6 @@ function updateDhakaTime() {
     while (days >= lengths[m]) { days -= lengths[m]; m++; }
     const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
     $("todayDate").textContent += " · " + bn(days + 1) + " " + months[m] + " " + bn(year) + " বঙ্গাব্দ";
-    try {
-      const hijri = new Intl.DateTimeFormat("bn-BD-u-ca-islamic", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(new Date(now.getTime() - 86400000)).replace(" যুগ", " হিজরি"); // Bangladesh moon-sighting runs one day behind Umm al-Qura
-      $("todayDate").textContent += " · " + hijri;
-    } catch {}
   }
   $("liveClock").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now) : clockFormatter.format(now);
   $("liveClock").dateTime = now.toISOString();
