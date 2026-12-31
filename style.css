@@ -342,3 +342,5 @@ header{border-top:4px solid #b5222c}
 .policy-page{max-width:820px;margin-inline:auto;padding-block:28px 50px}
 .policy-page h1{font-family:var(--serif);color:var(--navy);margin-bottom:18px}
 .policy-page p{margin-bottom:14px}
+
+.utility-grid{align-items:start}
