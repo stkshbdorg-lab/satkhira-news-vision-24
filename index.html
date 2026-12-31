@@ -7,11 +7,20 @@
   <title>সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়।</title>
   <meta name="description" content="সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়। সাতক্ষীরার অনলাইন সংবাদ পোর্টাল। সম্পাদক: জি এম আমিনুল হক।">
   <link rel="icon" href="assets/logo.jpg">
+  <link rel="canonical" href="https://stkshbdorg-lab.github.io/satkhira-news-vision-24/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="সাতক্ষীরা নিউজ ভিশন ২৪">
+  <meta property="og:title" content="সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়">
+  <meta property="og:description" content="সাতক্ষীরার অনলাইন সংবাদ পোর্টাল। সত্যের পক্ষে, মানুষের পাশে — সবার আগে, সবসময়।">
+  <meta property="og:image" content="https://stkshbdorg-lab.github.io/satkhira-news-vision-24/assets/cover.jpg">
+  <meta property="og:url" content="https://stkshbdorg-lab.github.io/satkhira-news-vision-24/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" type="application/rss+xml" title="সাতক্ষীরা নিউজ ভিশন ২৪ RSS" href="rss.xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261231c">
-  <script src="app.js?v=20261231c" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261231d">
+  <script src="app.js?v=20261231d" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#mainContent">মূল সংবাদে যান</a>
@@ -53,6 +62,8 @@
       <button class="ticker-toggle" id="tickerToggle" type="button" aria-controls="tickerMove">থামান</button>
     </section>
   </div>
+  <div class="wrap trending-wrap" id="trendingWrap" hidden><strong>আলোচিত বিষয়</strong><div class="trending-chips" id="trendingChips"></div></div>
+  <div class="wrap"><div class="ad-slot" aria-label="বিজ্ঞাপন"><span>বিজ্ঞাপন</span><p>এই জায়গায় বিজ্ঞাপন দিতে যোগাযোগ করুন: <a href="tel:+8801712336612">০১৭১২৩৩৬৬১২</a></p></div></div>
   <main class="wrap" id="mainContent" tabindex="-1">
     <aside class="notice" aria-label="ঘোষণা"><strong>পাঠকের অবগতির জন্য</strong><p>সাতক্ষীরা নিউজ ভিশন ২৪-এর অনলাইন পোর্টাল <strong>চালু হয়েছে</strong>। এখন থেকে এখানেই নিয়মিত সংবাদ পড়তে পারবেন।</p></aside>
     <section id="heroSection" aria-label="প্রধান সংবাদ" hidden></section>
@@ -76,10 +87,15 @@
     </section>
     <aside class="news-sidebar" id="newsSidebar" aria-label="সংবাদের আরও তালিকা" hidden>
       <section class="sidebar-panel" aria-labelledby="latestTitle"><h2 class="ruled-title" id="latestTitle">সর্বশেষ</h2><p class="sidebar-disclaimer">প্রকাশের সময় অনুযায়ী</p><ol class="latest-list" id="latestList" role="list"></ol></section>
-      <section class="sidebar-panel most-read" aria-labelledby="mostReadTitle"><h2 class="ruled-title" id="mostReadTitle">সর্বাধিক পঠিত</h2><p class="sidebar-disclaimer">পাঠকের আগ্রহ অনুযায়ী</p><ol class="ranked-list" id="mostReadList" role="list"></ol></section>
+      <section class="sidebar-panel most-read" aria-labelledby="mostReadTitle"><h2 class="ruled-title" id="mostReadTitle">সম্পাদকের পছন্দ</h2><p class="sidebar-disclaimer">সম্পাদকীয় বাছাই</p><ol class="ranked-list" id="mostReadList" role="list"></ol></section>
       <div class="sidebar-note"><strong>সংবাদ পাঠাতে চান?</strong><p>আপনার এলাকার তথ্য, ছবি ও পরামর্শ পাঠান।</p><a class="text-btn" href="#contact">যোগাযোগের তথ্য</a></div>
     </aside>
     </div>
+    <section class="utility-grid" aria-label="উপকারী তথ্য">
+      <article class="utility-card"><h2>নামাজের সময়</h2><p class="utility-sub">সাতক্ষীরা, আজ</p><div id="prayerTimes"><p>সময় লোড হচ্ছে…</p></div></article>
+      <article class="utility-card"><h2>আমার উপজেলার খবর</h2><p class="utility-sub">উপজেলা বেছে খবর খুঁজুন</p><label class="sr-only" for="upazilaSelect">উপজেলা বাছুন</label><select id="upazilaSelect"><option value="">উপজেলা বাছুন</option><option>সাতক্ষীরা সদর</option><option>দেবহাটা</option><option>কালীগঞ্জ</option><option>শ্যামনগর</option><option>আশাশুনি</option><option>তালা</option><option>কলারোয়া</option></select><p class="utility-note">বাছাই করলে ওই উপজেলার নামে খবর খোঁজা হবে।</p></article>
+      <article class="utility-card"><h2>জরুরি নম্বর</h2><p class="utility-sub">সারা দেশে</p><ul class="emergency-list"><li><span>জাতীয় জরুরি সেবা</span><a href="tel:999">৯৯৯</a></li><li><span>ফায়ার সার্ভিস</span><a href="tel:102">১০২</a></li><li><span>স্বাস্থ্য বাতায়ন</span><a href="tel:16263">১৬২৬৩</a></li><li><span>নারী ও শিশু নির্যাতন প্রতিরোধ</span><a href="tel:109">১০৯</a></li><li><span>দুদক হটলাইন</span><a href="tel:106">১০৬</a></li></ul></article>
+    </section>
     <section class="weather-panel" aria-labelledby="weatherTitle">
       <div class="weather-head"><div><p class="eyebrow">আবহাওয়া</p><h2 id="weatherTitle">সাতক্ষীরার আবহাওয়া</h2></div><p class="weather-updated" id="weatherUpdated">ইন্টারনেট থেকে স্বয়ংক্রিয়ভাবে হালনাগাদ হয়</p></div>
       <div class="weather-now" id="weatherNow"><p>আবহাওয়ার তথ্য লোড হচ্ছে…</p></div>
@@ -107,7 +123,7 @@
   </main>
   <footer>
     <div class="wrap footer-in">
-      <div class="footer-brand"><strong>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></strong><p>সত্যের সন্ধানে সবসময়।</p><p class="footer-note">অনলাইন সংস্করণ</p><nav class="footer-links" aria-label="প্রতিষ্ঠানের তথ্য"><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a><a href="#newsletterTitle">সংবাদবার্তা</a><a href="admin.html">অ্যাডমিন লগইন</a></nav></div>
+      <div class="footer-brand"><strong>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></strong><p>সত্যের সন্ধানে সবসময়।</p><p class="footer-note">অনলাইন সংস্করণ</p><nav class="footer-links" aria-label="প্রতিষ্ঠানের তথ্য"><a href="#about">আমাদের সম্পর্কে</a><a href="#contact">যোগাযোগ</a><a href="#newsletterTitle">সংবাদবার্তা</a><a href="pages/privacy.html">গোপনীয়তা নীতি</a><a href="pages/correction.html">সংশোধনী নীতি</a><a href="pages/advertising.html">বিজ্ঞাপন</a><a href="pages/team.html">আমাদের টিম</a><a href="rss.xml">RSS</a><a href="admin.html">অ্যাডমিন লগইন</a></nav></div>
       <address>
         <p>সম্পাদক ও প্রকাশক: <strong>জি এম আমিনুল হক</strong></p>
         <p>অনলাইন সম্পাদক ও ডিজিটাল মিডিয়া ম্যানেজার: <strong>সাব্বির হোসেন</strong></p>
