@@ -376,3 +376,8 @@ header{border-top:4px solid #b5222c}
 }
 .page-nav .nav-tools{margin-left:auto;display:flex;gap:8px}
 .page-nav button{border:1px solid var(--control-border);background:var(--surface);color:var(--navy);border-radius:6px;padding:4px 12px;min-height:36px;font:inherit;font-weight:600}
+
+@media(max-width:767px){
+ .page-nav .wrap{flex-wrap:wrap;overflow-x:visible;gap:8px 16px}
+ .sticky-share{position:static}
+}
