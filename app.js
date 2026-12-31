@@ -57,17 +57,17 @@ function updateDhakaTime() {
     // Bengali (revised BD) calendar conversion
     const dhaka = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
     const months = ["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
-    const lengths = [31,31,31,31,31,30,30,30,30,30,30,30];
+    const lengths = [31,31,31,31,31,31,30,30,30,30,29,30]; // Bangla Academy revised 2019: first six months 31 days
     let year = dhaka.getFullYear() - 593;
     let start = new Date(dhaka.getFullYear(), 3, 14);
     if (dhaka < start) { year -= 1; start = new Date(dhaka.getFullYear() - 1, 3, 14); }
-    if ((year + 594) % 4 === 0) lengths[10] = 31;
+    if ((year + 594) % 4 === 0 && (year + 594) % 100 !== 0 || (year + 594) % 400 === 0) lengths[10] = 30; // Falgun 30 in Gregorian leap years
     let days = Math.floor((dhaka - start) / 86400000), m = 0;
     while (days >= lengths[m]) { days -= lengths[m]; m++; }
     const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
     $("todayDate").textContent += " · " + bn(days + 1) + " " + months[m] + " " + bn(year) + " বঙ্গাব্দ";
     try {
-      const hijri = new Intl.DateTimeFormat("bn-BD-u-ca-islamic", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(now).replace(" যুগ", " হিজরি");
+      const hijri = new Intl.DateTimeFormat("bn-BD-u-ca-islamic", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(new Date(now.getTime() - 86400000)).replace(" যুগ", " হিজরি"); // Bangladesh moon-sighting runs one day behind Umm al-Qura
       $("todayDate").textContent += " · " + hijri;
     } catch {}
   }
