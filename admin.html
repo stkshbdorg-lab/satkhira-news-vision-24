@@ -19,17 +19,12 @@
     <div class="admin-actions"><a class="admin-btn" href="index.html">পোর্টালে ফিরুন</a><button class="admin-btn" id="logoutButton" type="button" hidden>লগআউট</button></div>
   </div></header>
   <main class="wrap admin-main" id="adminMain" tabindex="-1">
-    <aside class="admin-warning" aria-labelledby="securityTitle">
-      <h2 id="securityTitle">নিরাপত্তা সম্পর্কে জরুরি তথ্য</h2>
-      <p>এটি শুধু ব্রাউজারে চলা অ্যাডমিন প্যানেল। যে কেউ পাতার সোর্স দেখতে ও লগইন এড়িয়ে যেতে পারেন; পাসওয়ার্ডের হ্যাশ প্রকৃত নিরাপত্তা দেয় না। প্রকৃত সুরক্ষার জন্য ব্যাকএন্ড ও সার্ভারভিত্তিক লগইন প্রয়োজন। এই পাসওয়ার্ড অন্য কোথাও ব্যবহার করবেন না।</p>
-      <p>পাসওয়ার্ড বদলাতে নিচের ড্যাশবোর্ডের <strong>পাসওয়ার্ড পরিবর্তন</strong> অংশ ব্যবহার করুন। মূল পাসওয়ার্ড কোনো ফাইলে লিখবেন না। HTTPS অথবা স্থানীয় সার্ভারে প্যানেল খুলুন।</p>
-    </aside>
     <noscript><p class="admin-warning">এই প্যানেল ব্যবহার করতে ব্রাউজারে জাভাস্ক্রিপ্ট চালু করুন।</p></noscript>
     <section class="admin-panel login-panel" id="loginScreen" aria-labelledby="loginTitle">
       <p class="eyebrow">সম্পাদকীয় ডেস্ক</p><h1 id="loginTitle">অ্যাডমিন লগইন</h1>
       <p class="admin-help">খবর, বিভাগ ও সর্বশেষ শিরোনাম সম্পাদনা করুন।</p>
       <form id="loginForm">
-        <label for="username">ব্যবহারকারীর নাম</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="usernameHelp"><p class="admin-help" id="usernameHelp">নির্ধারিত নাম: <bdi>snv24-admin</bdi></p>
+        <label for="username">ব্যবহারকারীর নাম</label><input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
         <label for="password">পাসওয়ার্ড</label><input id="password" name="password" type="password" autocomplete="current-password" required>
         <button class="admin-btn primary" id="loginButton" type="submit">লগইন করুন</button>
         <p id="loginStatus" class="admin-feedback" role="alert"></p>
