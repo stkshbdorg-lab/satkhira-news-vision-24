@@ -289,3 +289,14 @@ header{border-top:4px solid #b5222c}
 .weather-day span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
 
 #langToggle{border:1px solid var(--control-border);background:var(--surface);color:var(--navy);border-radius:999px;padding:4px 14px;min-height:36px;font-weight:700;font-size:13px}
+
+.weather-extra{margin-top:14px;display:grid;gap:12px}
+.weather-sun,.weather-moon,.weather-tips{border:1px solid var(--border,#d8dee9);border-radius:14px;padding:14px 16px}
+.weather-sun{display:flex;justify-content:space-between;gap:12px}
+.weather-sun strong{display:block;font-size:20px}
+.weather-sun span{opacity:.75;font-size:13px}
+.weather-moon{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.weather-moon .moon-icon{font-size:44px;line-height:1}
+.weather-tips h3{margin:0 0 10px;font-size:16px}
+.weather-tips ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.weather-tips li{font-size:14px}
