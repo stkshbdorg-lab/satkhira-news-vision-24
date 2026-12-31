@@ -22,10 +22,10 @@ HEAD='''<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
 <link rel="icon" href="{prefix}assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}style.css?v=20261231f">
-{extra}</head><body>
+<link rel="stylesheet" href="{prefix}style.css?v=20261231g">
+{extra}<script>try{{if(localStorage.getItem('snv24-theme')==='dark')document.documentElement.dataset.theme='dark';}}catch(e){{}}</script></head><body>
 <header><div class="wrap masthead"><a class="brand" href="{prefix}"><img class="logo" src="{prefix}assets/logo.jpg" alt="" width="76" height="76"><div><h1>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></h1><p class="tagline">সত্যের সন্ধানে সবসময়।</p></div></a></div></header>
-<nav class="page-nav"><div class="wrap"><a href="{prefix}">প্রচ্ছদ</a><a href="{prefix}pages/archive.html">আর্কাইভ</a><a href="{prefix}pages/epaper.html">ই-পেপার</a><a href="{prefix}pages/team.html">আমাদের টিম</a><a href="{prefix}pages/advertising.html">বিজ্ঞাপন</a></div></nav>
+<nav class="page-nav"><div class="wrap"><a href="{prefix}">প্রচ্ছদ</a><a href="{prefix}pages/archive.html">আর্কাইভ</a><a href="{prefix}pages/epaper.html">ই-পেপার</a><a href="{prefix}pages/team.html">আমাদের টিম</a><a href="{prefix}pages/advertising.html">বিজ্ঞাপন</a><span class="nav-tools"><button onclick="var d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';try{{localStorage.setItem('snv24-theme',d?'light':'dark')}}catch(e){{}}">রাতের মোড</button><button onclick="try{{localStorage.setItem('snv24-lang','en')}}catch(e){{}};location.href='{prefix}'">EN</button></span></div></nav>
 '''
 FOOT='''<footer><div class="wrap footer-in"><div class="footer-brand"><strong>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></strong><p>সত্যের সন্ধানে সবসময়।</p>
 <nav class="footer-links"><a href="{prefix}">প্রচ্ছদ</a><a href="{prefix}pages/privacy.html">গোপনীয়তা নীতি</a><a href="{prefix}pages/correction.html">সংশোধনী নীতি</a><a href="{prefix}pages/advertising.html">বিজ্ঞাপন</a><a href="{prefix}pages/team.html">আমাদের টিম</a></nav></div>
