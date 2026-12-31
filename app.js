@@ -762,7 +762,7 @@ if (snvLang === "en") snvApplyLang();
     if(input){input.value=sel.value.replace('সাতক্ষীরা সদর','সদর'); input.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('newsSection').scrollIntoView({behavior:'smooth'});}
   });
   var pt=document.getElementById('prayerTimes');
-  if(pt){
+  function loadPrayer(){ if(!pt) return;
     fetch('https://api.aladhan.com/v1/timingsByCity?city=Satkhira&country=Bangladesh&method=1')
       .then(function(r){return r.json();})
       .then(function(j){
@@ -775,6 +775,10 @@ if (snvLang === "en") snvApplyLang();
       })
       .catch(function(){ pt.innerHTML='<p>নামাজের সময় এখন লোড করা যাচ্ছে না।</p>'; });
   }
+  loadPrayer();
+  // Daily rollover: if the page stays open past midnight, refresh date-bound data
+  var lastDay=new Date().toDateString();
+  setInterval(function(){ var today=new Date().toDateString(); if(today!==lastDay){ lastDay=today; loadPrayer(); if(typeof loadWeather==='function') loadWeather(); if(typeof updateDhakaTime==='function') updateDhakaTime(); } },60000);
 })();
 
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
