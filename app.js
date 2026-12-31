@@ -487,7 +487,7 @@ async function loadWeather() {
   try {
     const url = "https://api.open-meteo.com/v1/forecast?latitude=22.7185&longitude=89.0705" +
       "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
-      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max" +
       "&timezone=Asia%2FDhaka&forecast_days=4";
     const response = await fetch(url);
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -508,6 +508,31 @@ async function loadWeather() {
         "<span>সর্বোচ্চ " + bnNum(Math.round(daily.temperature_2m_max[i])) + "° · সর্বনিম্ন " + bnNum(Math.round(daily.temperature_2m_min[i])) + "°সে.</span>" +
         "<span>বৃষ্টির সম্ভাবনা " + bnNum(daily.precipitation_probability_max[i] ?? 0) + "%</span></div>";
     }).join("");
+
+    const extraBox = $("weatherExtra");
+    if (extraBox) {
+      const fmtTime = (iso) => new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso));
+      const synodic = 29.53058867;
+      const age = ((Date.now() / 86400000 - Date.UTC(2000, 0, 6, 18, 14) / 86400000) % synodic + synodic) % synodic;
+      const illum = Math.round((1 - Math.cos(2 * Math.PI * age / synodic)) / 2 * 100);
+      const phases = [[1.8,"অমাবস্যা","🌑"],[5.5,"বর্ধমান চন্দ্রকলা","🌒"],[9.2,"প্রথম চতুর্থাংশ","🌓"],[12.9,"বর্ধমান পূর্ণকলা","🌔"],[16.6,"পূর্ণিমা","🌕"],[20.3,"ক্ষয়মান পূর্ণকলা","🌖"],[24,"শেষ চতুর্থাংশ","🌗"],[27.7,"ক্ষয়মান চন্দ্রকলা","🌘"],[29.6,"অমাবস্যা","🌑"]];
+      const phase = phases.find(([limit]) => age < limit) || phases[0];
+      const uv = daily.uv_index_max ? daily.uv_index_max[0] : null;
+      const rain = daily.precipitation_probability_max[0] ?? 0;
+      const tips = [];
+      if (uv !== null) tips.push(uv >= 8 ? "☀️ UV রশ্মি খুব বেশি — রোদে সতর্ক থাকুন" : uv >= 5 ? "☀️ UV রশ্মি মাঝারি" : "☀️ UV রশ্মি কম");
+      tips.push(rain >= 50 ? "🚗 গাড়ি ধোয়ার জন্য উপযুক্ত নয়" : "🚗 গাড়ি ধোয়ার জন্য উপযুক্ত");
+      tips.push(cur.temperature_2m >= 34 || rain >= 60 ? "🏃 ঘরের ভেতরে ব্যায়াম ভালো" : "🏃 বাইরে ব্যায়ামের জন্য উপযুক্ত");
+      tips.push(rain >= 70 ? "🚦 যান চলাচলে সতর্কতা দরকার" : "🚦 যান চলাচলের অবস্থা ভালো");
+      tips.push(rain >= 60 ? "🌴 ভ্রমণের জন্য উপযুক্ত নয়" : "🌴 ভ্রমণের জন্য উপযুক্ত");
+      tips.push(cur.relative_humidity_2m >= 75 && cur.temperature_2m >= 24 ? "🦟 মশা থাকতে পারে" : "🦟 মশা কম থাকার সম্ভাবনা");
+      extraBox.innerHTML =
+        '<div class="weather-sun"><div><span>🌅 সূর্যোদয়</span><strong>' + esc(fmtTime(daily.sunrise[0])) + '</strong></div>' +
+        '<div><span>🌇 সূর্যাস্ত</span><strong>' + esc(fmtTime(daily.sunset[0])) + '</strong></div></div>' +
+        '<div class="weather-moon"><div><strong>' + esc(phase[1]) + '</strong><br><span>চাঁদের আলোকিত অংশ ' + bnNum(illum) + '%</span></div>' +
+        '<div class="moon-icon" aria-hidden="true">' + phase[2] + '</div></div>' +
+        '<div class="weather-tips"><h3>জীবনযাপনের পরামর্শ</h3><ul>' + tips.map((tip) => "<li>" + esc(tip) + "</li>").join("") + "</ul></div>";
+    }
     const enLang = document.documentElement.lang === "en";
     updated.textContent = (enLang ? "Last updated: " : "সর্বশেষ হালনাগাদ: ") + new Intl.DateTimeFormat(enLang ? "en-GB" : "bn-BD", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()) + (enLang ? " · auto-updates every 30 minutes" : " · প্রতি ৩০ মিনিটে স্বয়ংক্রিয় হালনাগাদ");
   } catch {
@@ -599,7 +624,7 @@ const I18N_PATTERNS = [
   [/খোঁজা হচ্ছে:/g, "Searching:"],
   [/সাতক্ষীরা নিউজ ভিশন ২৪ — সত্যের সন্ধানে সবসময়/g, "Satkhira News Vision 24 — Always in search of the truth"],
   [/পরিষ্কার আকাশ/g, "Clear sky"], [/আংশিক মেঘলা/g, "Partly cloudy"], [/মেঘলা/g, "Cloudy"],
-  [/বজ্রসহ বৃষ্টি/g, "Thunderstorms"], [/ভারী বৃষ্টি/g, "Heavy rain"], [/হালকা বৃষ্টি/g, "Light rain"], [/কুয়াশা/g, "Fog"]
+  [/বজ্রসহ বৃষ্টি/g, "Thunderstorms"], [/ভারী বৃষ্টি/g, "Heavy rain"], [/হালকা বৃষ্টি/g, "Light rain"], [/কুয়াশা/g, "Fog"], [/সূর্যোদয়/g, "Sunrise"], [/সূর্যাস্ত/g, "Sunset"], [/চাঁদের আলোকিত অংশ/g, "Moon illumination"], [/জীবনযাপনের পরামর্শ/g, "Lifestyle tips"], [/অমাবস্যা/g, "New moon"], [/পূর্ণিমা/g, "Full moon"], [/প্রথম চতুর্থাংশ/g, "First quarter"], [/শেষ চতুর্থাংশ/g, "Last quarter"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
