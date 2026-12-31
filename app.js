@@ -53,7 +53,20 @@ function updateDhakaTime() {
   const en = document.documentElement.lang === "en";
   $("todayDate").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(now) : dateFormatter.format(now);
   $("todayDate").dateTime = now.toISOString();
-  if (!en) { try { $("todayDate").textContent += " · " + new Intl.DateTimeFormat("bn-BD-u-ca-beng", { timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric" }).format(now); } catch {} }
+  if (!en) {
+    // Bengali (revised BD) calendar conversion
+    const dhaka = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dhaka" }));
+    const months = ["বৈশাখ","জ্যৈষ্ঠ","আষাঢ়","শ্রাবণ","ভাদ্র","আশ্বিন","কার্তিক","অগ্রহায়ণ","পৌষ","মাঘ","ফাল্গুন","চৈত্র"];
+    const lengths = [31,31,31,31,31,30,30,30,30,30,30,30];
+    let year = dhaka.getFullYear() - 593;
+    let start = new Date(dhaka.getFullYear(), 3, 14);
+    if (dhaka < start) { year -= 1; start = new Date(dhaka.getFullYear() - 1, 3, 14); }
+    if ((year + 594) % 4 === 0) lengths[10] = 31;
+    let days = Math.floor((dhaka - start) / 86400000), m = 0;
+    while (days >= lengths[m]) { days -= lengths[m]; m++; }
+    const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+    $("todayDate").textContent += " · " + bn(days + 1) + " " + months[m] + " " + bn(year) + " বঙ্গাব্দ";
+  }
   $("liveClock").textContent = en ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }).format(now) : clockFormatter.format(now);
   $("liveClock").dateTime = now.toISOString();
   $("year").textContent = new Intl.DateTimeFormat(en ? "en-GB" : "bn-BD", { timeZone: "Asia/Dhaka", year: "numeric" }).format(now);
