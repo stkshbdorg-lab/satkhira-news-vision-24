@@ -734,3 +734,5 @@ if (snvLang === "en") snvApplyLang();
       .catch(function(){ pt.innerHTML='<p>নামাজের সময় এখন লোড করা যাচ্ছে না।</p>'; });
   }
 })();
+
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
