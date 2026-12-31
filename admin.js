@@ -299,7 +299,11 @@
     editingId = article.id;
     $("editorTitle").textContent = "সংবাদ সম্পাদনা করুন";
     $("editingId").textContent = "সংবাদের স্থায়ী পরিচয়: " + article.id;
-    for (const [id, key] of [["articleTitle", "title"], ["articleCategory", "category"], ["articleAuthor", "author"], ["articleExcerpt", "excerpt"], ["articleImage", "image"], ["articleKind", "kind"]]) $(id).value = article[key] || "";
+    for (const [id, key] of [["articleTitle", "title"], ["articleCategory", "category"], ["articleExcerpt", "excerpt"], ["articleImage", "image"], ["articleKind", "kind"]]) $(id).value = article[key] || "";
+    const authorRoles = ["নিজস্ব প্রতিনিধি", "স্টাফ রিপোর্টার", "নিজস্ব প্রতিবেদক", "সাতক্ষীরা প্রতিনিধি"];
+    const matchedRole = authorRoles.find((role) => (article.author || "").startsWith(role + " "));
+    $("articleAuthorRole").value = matchedRole || "";
+    $("articleAuthor").value = matchedRole ? article.author.slice(matchedRole.length + 1) : (article.author || "");
     $("articleBody").value = article.body.join("\n\n");
     $("articleTags").value = (article.tags || []).join(", ");
     $("articleFeatured").checked = !!article.featured;
@@ -316,7 +320,8 @@
     try {
       const old = state.articles.find((article) => article.id === editingId);
       const article = old ? clone(old) : { id: "news-" + crypto.randomUUID() };
-      for (const [id, key] of [["articleTitle", "title"], ["articleCategory", "category"], ["articleAuthor", "author"], ["articleExcerpt", "excerpt"]]) article[key] = $(id).value.trim();
+      for (const [id, key] of [["articleTitle", "title"], ["articleCategory", "category"], ["articleExcerpt", "excerpt"]]) article[key] = $(id).value.trim();
+      article.author = [$("articleAuthorRole").value, $("articleAuthor").value.trim()].filter(Boolean).join(" ");
       if (!old || $("articleBody").value !== old.body.join("\n\n")) article.body = $("articleBody").value.trim().split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
       if (!article.body.length || !article.body.some((paragraph) => paragraph.trim())) throw new Error("মূল সংবাদ লিখুন।");
       if (!old || $("articleTags").value !== (old.tags || []).join(", ")) article.tags = [...new Set($("articleTags").value.split(/[,،，]/).map((tag) => tag.trim()).filter(Boolean))];
