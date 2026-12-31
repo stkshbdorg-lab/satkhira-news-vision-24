@@ -77,7 +77,7 @@ function titleFor(article) {
 }
 
 function storyLink(article) {
-  return '<a class="story-link" href="#সংবাদ/' + esc(encodeURIComponent(article.id)) + '">' + esc(titleFor(article)) + '</a>';
+  return '<a class="story-link" href="news/' + esc(encodeURIComponent(article.id)) + '.html">' + esc(titleFor(article)) + '</a>';
 }
 
 function categoryHtml(article) {
@@ -114,7 +114,7 @@ function renderCategories() {
     if (!articles.length) return "";
     const heading = category === "ছবি" ? "ছবির খবর" : category;
     return '<section class="category-section' + (category === "ভিডিও" ? ' video-section' : '') + '" aria-labelledby="categoryHeading' + index + '"><div class="category-heading"><h3 id="categoryHeading' + index + '">' + esc(heading) + '</h3><button class="text-btn" type="button" data-category="' + esc(category) + '" aria-label="' + esc(heading) + ' বিভাগের সব সংবাদ দেখুন">সব দেখুন <span aria-hidden="true">→</span></button></div>' +
-      ((category === "ছবি" || category === "ভিডিও" || category === "মতামত") ? '<p class="section-note">সব উপকরণ নমুনা · ' + (category === "ভিডিও" ? 'কোনো ভিডিও যুক্ত করা হয়নি' : category === "ছবি" ? 'পরিচিতিচিত্র ব্যবহৃত; ঘটনার সংবাদচিত্র নয়' : 'নকশা প্রদর্শনের লেখা') + '</p>' : '') +
+      '' +
       '<div class="category-grid">' + articles.slice(0, 3).map((article) => cardHtml(article, 4)).join("") + '</div></section>';
   }).join("");
 }
@@ -144,7 +144,7 @@ function renderHero() {
     '<aside class="hero-sidebar" aria-label="আরও সংবাদ"><h2 class="sidebar-title">এক নজরে <span>বিভাগের নির্বাচিত লেখা</span></h2>' +
     side.map((article, index) => '<article class="story brief"><span class="brief-number" aria-hidden="true">' + bnNumber(index + 1).padStart(2, "০") +
       '</span><div>' + categoryHtml(article) + '<h3>' + storyLink(article) + '</h3><p class="meta">' + dateHtml(article.publishedAt || article.date) + '</p></div></article>').join("") +
-    '<div class="sidebar-note"><strong>আপনার সঙ্গে, আপনার এলাকায়</strong>স্থানীয় মানুষের কথা পৌঁছে দিতে প্রস্তুত হচ্ছি। এখন প্রতিটি লেখা নমুনা সংবাদ।</div></aside></div>';
+    '<div class="sidebar-note"><strong>আপনার সঙ্গে, আপনার এলাকায়</strong>সাতক্ষীরার মাটি ও মানুষের কথা, সবার আগে সবার কাছে।</div></aside></div>';
 }
 
 function closeMenu(restoreFocus = false) {
@@ -430,7 +430,7 @@ async function loadNews() {
       ...allArticles.map((article) => article.category)
     ])];
     const categories = ["সব", ...allCategories];
-    $("navList").innerHTML = categories.map((category) => '<li><button type="button" data-cat="' + esc(category) + '" aria-pressed="false">' + (category === "সব" ? "প্রচ্ছদ" : esc(category)) + '</button></li>').join("");
+    $("navList").innerHTML = categories.filter((c)=>c==="সব"||allArticles.some((a)=>a.category===c)).map((category) => '<li><button type="button" data-cat="' + esc(category) + '" aria-pressed="false">' + (category === "সব" ? "প্রচ্ছদ" : esc(category)) + '</button></li>').join("");
     const ticker = Array.isArray(data.ticker) ? data.ticker.filter((item) => typeof item === "string" && item.trim()) : [];
     const headlines = ticker.length ? ticker : allArticles.slice(0, 4).map(titleFor);
     if (headlines.length) $("tickerMove").innerHTML = [false, true].map((duplicate) => headlines.map((headline) => '<span' + (duplicate ? ' aria-hidden="true"' : '') + '>' + esc(headline) + '</span>').join("")).join("");
@@ -598,7 +598,7 @@ const I18N_EN = {
   "সম্পর্কিত সংবাদ": "Related news", "এক নজরে": "At a glance",
   "বিভাগের নির্বাচিত লেখা": "Selected stories", "সব দেখুন": "See all",
   "আপনার সঙ্গে, আপনার এলাকায়": "With you, in your area",
-  "স্থানীয় মানুষের কথা পৌঁছে দিতে প্রস্তুত হচ্ছি। এখন প্রতিটি লেখা নমুনা সংবাদ।": "We are preparing to bring local voices to you.",
+  "সাতক্ষীরার মাটি ও মানুষের কথা, সবার আগে সবার কাছে।": "We are preparing to bring local voices to you.",
   "নমুনা সংবাদ": "Sample news", "সংবাদের ছবি": "News photo",
   "পোর্টালের পরিচিতিচিত্র": "Portal cover image",
   "আজ": "Today", "আগামীকাল": "Tomorrow", "পরশু": "Day after tomorrow",
@@ -694,3 +694,43 @@ if (snvLangToggle) snvLangToggle.addEventListener("click", () => {
 });
 if (snvLang === "en") snvApplyLang();
 
+
+// Phase 1: trending topics, prayer times, upazila finder
+(function(){
+  function renderTrending(){
+    var wrap=document.getElementById('trendingWrap'), box=document.getElementById('trendingChips');
+    if(!wrap||!box||typeof allArticles==='undefined'||!allArticles.length) return;
+    var counts={};
+    allArticles.forEach(function(a){(a.tags||[]).forEach(function(t){counts[t]=(counts[t]||0)+1;});});
+    var tags=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x];}).slice(0,8);
+    if(!tags.length) return;
+    box.innerHTML=tags.map(function(t){return '<button type="button" class="trend-chip" data-tag="'+t.replace(/"/g,'&quot;')+'">'+t+'</button>';}).join('');
+    wrap.hidden=false;
+    box.addEventListener('click',function(e){
+      var b=e.target.closest('[data-tag]'); if(!b) return;
+      var input=document.getElementById('searchInput');
+      if(input){input.value=b.dataset.tag; input.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('newsSection').scrollIntoView({behavior:'smooth'});}
+    });
+  }
+  var tries=0, iv=setInterval(function(){ tries++; renderTrending(); if(!document.getElementById('trendingWrap').hidden||tries>20) clearInterval(iv); },500);
+  var sel=document.getElementById('upazilaSelect');
+  if(sel) sel.addEventListener('change',function(){
+    if(!sel.value) return;
+    var input=document.getElementById('searchInput');
+    if(input){input.value=sel.value.replace('সাতক্ষীরা সদর','সদর'); input.dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('newsSection').scrollIntoView({behavior:'smooth'});}
+  });
+  var pt=document.getElementById('prayerTimes');
+  if(pt){
+    fetch('https://api.aladhan.com/v1/timingsByCity?city=Satkhira&country=Bangladesh&method=1')
+      .then(function(r){return r.json();})
+      .then(function(j){
+        var t=j.data.timings, names={Fajr:'ফজর',Sunrise:'সূর্যোদয়',Dhuhr:'জোহর',Asr:'আসর',Maghrib:'মাগরিব',Isha:'এশা'};
+        var bn=function(s){return s.replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});};
+        pt.innerHTML='<ul class="prayer-list">'+Object.keys(names).map(function(k){
+          var parts=t[k].split(':'), h=+parts[0], ap=h>=12?'PM':'AM'; h=h%12||12;
+          return '<li><span>'+names[k]+'</span><strong>'+bn(h+':'+parts[1])+' '+ap+'</strong></li>';
+        }).join('')+'</ul>';
+      })
+      .catch(function(){ pt.innerHTML='<p>নামাজের সময় এখন লোড করা যাচ্ছে না।</p>'; });
+  }
+})();
