@@ -22,9 +22,10 @@ HEAD='''<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
 <link rel="icon" href="{prefix}assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}style.css?v=20261231e">
+<link rel="stylesheet" href="{prefix}style.css?v=20261231f">
 {extra}</head><body>
 <header><div class="wrap masthead"><a class="brand" href="{prefix}"><img class="logo" src="{prefix}assets/logo.jpg" alt="" width="76" height="76"><div><h1>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></h1><p class="tagline">সত্যের সন্ধানে সবসময়।</p></div></a></div></header>
+<nav class="page-nav"><div class="wrap"><a href="{prefix}">প্রচ্ছদ</a><a href="{prefix}pages/archive.html">আর্কাইভ</a><a href="{prefix}pages/epaper.html">ই-পেপার</a><a href="{prefix}pages/team.html">আমাদের টিম</a><a href="{prefix}pages/advertising.html">বিজ্ঞাপন</a></div></nav>
 '''
 FOOT='''<footer><div class="wrap footer-in"><div class="footer-brand"><strong>সাতক্ষীরা নিউজ <span>ভিশন ২৪</span></strong><p>সত্যের সন্ধানে সবসময়।</p>
 <nav class="footer-links"><a href="{prefix}">প্রচ্ছদ</a><a href="{prefix}pages/privacy.html">গোপনীয়তা নীতি</a><a href="{prefix}pages/correction.html">সংশোধনী নীতি</a><a href="{prefix}pages/advertising.html">বিজ্ঞাপন</a><a href="{prefix}pages/team.html">আমাদের টিম</a></nav></div>
@@ -43,17 +44,19 @@ for a in arts:
     upd=f" · হালনাগাদ: {esc(a['updatedAt'])}" if a.get('updatedAt') else ''
     cap=esc(a.get('imageCaption') or 'সংবাদের ছবি')+(f" · ছবি: {esc(a['imageCredit'])}" if a.get('imageCredit') else '')
     tags=' '.join(f'<span class="trend-chip">{esc(t)}</span>' for t in a.get('tags',[]))
-    relhtml=''.join(f'<article class="story card"><p class="card-cat">{esc(x["category"])}</p><h3><a href="{x["id"]}.html">{esc(x["title"])}</a></h3><p class="meta">{esc(x["author"])} · {esc(x["date"])}</p></article>' for x in rel)
+    relhtml=''.join(f'<article class="story card"><img src="../{esc(x.get("image","assets/cover.jpg"))}" alt="" loading="lazy"><p class="card-cat">{esc(x["category"])}</p><h3><a href="{x["id"]}.html">{esc(x["title"])}</a></h3><p class="meta">{esc(x["author"])} · {esc(x["date"])}</p></article>' for x in rel)
     page=HEAD.format(title=esc(a['title']),desc=esc(a['excerpt']),url=url,image=img,ogtype='article',prefix='../',
         extra=f'<script type="application/ld+json">{schema}</script>')
     page+=f'''<main class="wrap"><article class="article-page">
 <p class="card-cat">{esc(a['category'])}</p><h1>{esc(a['title'])}</h1>
 <p class="standfirst">{esc(a['excerpt'])}</p>
 <p class="meta">{esc(a['author'])} · প্রকাশ: {esc(a['date'])}{upd} · বাংলাদেশ সময়</p>
-<figure><img src="../{esc(a.get('image','assets/cover.jpg'))}" alt="{esc(a['title'])}"><figcaption>{cap}</figcaption></figure>
+<div class="reader-tools"><button onclick="document.querySelector('.article-page .body').style.fontSize='20px'">অ+</button><button onclick="document.querySelector('.article-page .body').style.fontSize='17px'">অ−</button><button onclick="var b=JSON.parse(localStorage.getItem('snv24-bookmarks')||'[]');if(!b.includes('{a['id']}'))b.push('{a['id']}');localStorage.setItem('snv24-bookmarks',JSON.stringify(b));this.textContent='সংরক্ষিত হয়েছে'">সংরক্ষণ করুন</button></div>
+{('<iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/'+esc(a['videoId'])+'" title="ভিডিও" allowfullscreen loading="lazy"></iframe>') if a.get('videoId') else ''}
+<figure><img src="../{esc(a.get('image','assets/cover.jpg'))}"  alt="{esc(a['title'])}"><figcaption>{cap}</figcaption></figure>
 <div class="body">{body}</div>
 <p>{tags}</p>
-<section class="share-area"><p class="share-label">সংবাদটি শেয়ার করুন</p><div class="share-buttons">
+<section class="share-area sticky-share"><p class="share-label">সংবাদটি শেয়ার করুন</p><div class="share-buttons">
 <a class="outline-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={url}">ফেসবুক</a>
 <a class="outline-btn" target="_blank" rel="noopener" href="https://wa.me/?text={esc(a['title'])}%20{url}">হোয়াটসঅ্যাপ</a>
 <a class="outline-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text={esc(a['title'])}&url={url}">X</a>
@@ -71,7 +74,21 @@ for slug,(title,paras) in POLICIES.items():
     page=HEAD.format(title=title,desc=paras[0][:150],url=f'{BASE}/pages/{slug}.html',image=f'{BASE}/assets/cover.jpg',ogtype='website',prefix='../',extra='')
     page+=f'<main class="wrap"><article class="policy-page"><h1>{title}</h1>'+''.join(f'<p>{esc(p)}</p>' for p in paras)+'</article></main>'+FOOT.format(prefix='../')
     (ROOT/'pages'/f'{slug}.html').write_text(page)
-urls=[f'{BASE}/']+[f"{BASE}/news/{a['id']}.html" for a in arts]+[f'{BASE}/pages/{s}.html' for s in POLICIES]
+
+def list_page(title, items, slug):
+    lis=''.join(f'<li><img src="../{esc(x.get("image","assets/cover.jpg"))}" alt="" loading="lazy"><div><p class="card-cat">{esc(x["category"])}</p><h3><a href="../news/{x["id"]}.html">{esc(x["title"])}</a></h3><p class="meta">{esc(x["author"])} · {esc(x["date"])}</p><p>{esc(x["excerpt"])}</p></div></li>' for x in items)
+    page=HEAD.format(title=title,desc=title+' — সাতক্ষীরা নিউজ ভিশন ২৪',url=f'{BASE}/pages/{slug}.html',image=f'{BASE}/assets/cover.jpg',ogtype='website',prefix='../',extra='')
+    page+=f'<main class="wrap"><article class="policy-page"><h1>{title}</h1><ul class="archive-list">{lis}</ul></article></main>'+FOOT.format(prefix='../')
+    (ROOT/'pages'/f'{slug}.html').write_text(page)
+list_page('আর্কাইভ — সব সংবাদ', arts, 'archive')
+for cat in sorted({a['category'] for a in arts}):
+    list_page(cat+' বিভাগের সংবাদ', [a for a in arts if a['category']==cat], 'category-'+cat)
+for author in sorted({a['author'] for a in arts}):
+    list_page(author+'-এর লেখা', [a for a in arts if a['author']==author], 'author-'+author.replace(' ','-'))
+ep=HEAD.format(title='ই-পেপার',desc='সাতক্ষীরা নিউজ ভিশন ২৪ ই-পেপার',url=f'{BASE}/pages/epaper.html',image=f'{BASE}/assets/cover.jpg',ogtype='website',prefix='../',extra='')
+ep+='<main class="wrap"><article class="policy-page"><h1>ই-পেপার</h1><p>ছাপা সংস্করণের পিডিএফ এখানে প্রকাশ করা হবে। প্রথম সংস্করণ প্রকাশিত হলে এই পাতা থেকেই পড়া ও ডাউনলোড করা যাবে।</p><p>ততক্ষণে অনলাইন সংস্করণের সব সংবাদ <a href="archive.html">আর্কাইভে</a> পড়ুন।</p></article></main>'+FOOT.format(prefix='../')
+(ROOT/'pages'/'epaper.html').write_text(ep)
+urls=[f'{BASE}/']+[f"{BASE}/news/{a['id']}.html" for a in arts]+[f'{BASE}/pages/{s}.html' for s in POLICIES]+[f'{BASE}/pages/archive.html',f'{BASE}/pages/epaper.html']
 (ROOT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'<url><loc>{u}</loc></url>\n' for u in urls)+'</urlset>\n')
 (ROOT/'robots.txt').write_text(f'User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: {BASE}/sitemap.xml\n')
 items=''
