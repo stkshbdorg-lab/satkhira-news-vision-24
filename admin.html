@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&amp;family=Noto+Serif+Bengali:wght@600;700;800;900&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261230f">
-  <link rel="stylesheet" href="admin.css?v=20261230f">
-  <script src="admin.js?v=20261230f" defer></script>
+  <link rel="stylesheet" href="style.css?v=20261231a">
+  <link rel="stylesheet" href="admin.css?v=20261231a">
+  <script src="admin.js?v=20261231a" defer></script>
 </head>
 <body class="admin-page">
   <a class="skip-link" href="#adminMain">মূল অংশে যান</a>
@@ -49,7 +49,7 @@
       <section class="admin-panel" id="articleEditor" aria-labelledby="editorTitle"><h2 id="editorTitle" tabindex="-1">নতুন সংবাদ লিখুন</h2><p class="admin-help" id="editingId">সংরক্ষণ করলে একটি অনন্য পরিচয় তৈরি হবে।</p>
         <form id="articleForm"><fieldset id="articleFields" disabled>
           <label for="articleTitle">শিরোনাম *</label><input id="articleTitle" required>
-          <div class="form-columns"><div><label for="articleCategory">বিভাগ *</label><select id="articleCategory" required></select></div><div><label for="articleAuthor">প্রতিবেদক *</label><input id="articleAuthor" value="নিজস্ব প্রতিবেদক" required></div></div>
+          <div class="form-columns"><div><label for="articleCategory">বিভাগ *</label><select id="articleCategory" required></select></div><div><label for="articleAuthorRole">প্রতিবেদকের পদবি</label><select id="articleAuthorRole"><option value="নিজস্ব প্রতিনিধি">নিজস্ব প্রতিনিধি</option><option value="স্টাফ রিপোর্টার">স্টাফ রিপোর্টার</option><option value="নিজস্ব প্রতিবেদক">নিজস্ব প্রতিবেদক</option><option value="সাতক্ষীরা প্রতিনিধি">সাতক্ষীরা প্রতিনিধি</option><option value="">শুধু নাম</option></select></div><div><label for="articleAuthor">প্রতিবেদকের নাম *</label><input id="articleAuthor" placeholder="যেমন: রুহুল আমিন" required></div></div>
           <label for="articleExcerpt">সারাংশ *</label><textarea id="articleExcerpt" rows="3" required></textarea>
           <label for="articleBody">মূল সংবাদ *</label><textarea id="articleBody" rows="10" required aria-describedby="bodyHelp"></textarea><p class="admin-help" id="bodyHelp">অনুচ্ছেদ আলাদা করতে একটি ফাঁকা লাইন দিন। লেখা সাধারণ পাঠ্য হিসেবে দেখানো হবে।</p>
           <label for="articleTags">ট্যাগ</label><input id="articleTags" aria-describedby="tagsHelp"><p class="admin-help" id="tagsHelp">প্রতিটি ট্যাগ কমা (,) দিয়ে আলাদা করুন।</p>
