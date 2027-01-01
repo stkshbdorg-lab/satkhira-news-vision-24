@@ -338,7 +338,7 @@ header{border-top:4px solid #b5222c}
 .article-page .standfirst{font-size:19px;color:var(--muted);margin-block:14px}
 .article-page figure img{border-radius:10px;width:100%}
 .article-page figcaption{color:var(--muted);font-size:14px;padding-top:8px}
-.article-page .body p{margin-bottom:18px;font-size:18px}
+.article-page .body{font-size:18px}.article-page .body p{margin-bottom:18px;font-size:inherit}
 .policy-page{max-width:820px;margin-inline:auto;padding-block:28px 50px}
 .policy-page h1{font-family:var(--serif);color:var(--navy);margin-bottom:18px}
 .policy-page p{margin-bottom:14px}
