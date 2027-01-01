@@ -531,7 +531,7 @@ async function loadWeather() {
 
     const extraBox = $("weatherExtra");
     if (extraBox) {
-      const fmtTime = (iso) => new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso));
+      const fmtTime = (iso) => new Intl.DateTimeFormat("bn-BD", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso + "+06:00")); // Open-Meteo returns Dhaka local time without offset
       const synodic = 29.53058867;
       const age = ((Date.now() / 86400000 - Date.UTC(2000, 0, 6, 18, 14) / 86400000) % synodic + synodic) % synodic;
       const illum = Math.round((1 - Math.cos(2 * Math.PI * age / synodic)) / 2 * 100);
