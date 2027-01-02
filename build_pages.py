@@ -33,6 +33,42 @@ FOOT='''<footer><div class="wrap footer-in"><div class="footer-brand"><strong>�
 <p>অফিস: বিডিএফ প্রেসক্লাব, ব্রহ্মরাজপুর বাজার, সদর, সাতক্ষীরা</p><p>মোবাইল: <a href="tel:+8801712336612">০১৭১২৩৩৬৬১২</a></p>
 <p>ইমেইল: <a href="mailto:satkhiranewsvision24@gmail.com">satkhiranewsvision24@gmail.com</a></p></address></div>
 <div class="wrap copyright"><span>সর্বস্বত্ব সংরক্ষিত © সাতক্ষীরা নিউজ ভিশন ২৪</span></div></footer></body></html>'''
+
+HEAD_EN='''<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | Satkhira News Vision 24</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="{ogtype}">
+<meta property="og:site_name" content="Satkhira News Vision 24">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{image}">
+<meta property="og:url" content="{url}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{prefix}assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{prefix}style.css?v=20270102a">
+{extra}<script>try{{if(localStorage.getItem('snv24-theme')==='dark')document.documentElement.dataset.theme='dark';}}catch(e){{}}</script></head><body>
+<header><div class="wrap masthead"><a class="brand" href="{prefix}"><img class="logo" src="{prefix}assets/logo.jpg" alt="" width="76" height="76"><div><h1>Satkhira News <span>Vision 24</span></h1><p class="tagline">Always in search of the truth.</p></div></a></div></header>
+<nav class="page-nav"><div class="wrap"><a href="{prefix}">Home</a><a href="{prefix}pages/archive.html">Archive</a><a href="{prefix}pages/epaper.html">E-paper</a><a href="{prefix}pages/team.html">Our team</a><a href="{prefix}pages/advertising.html">Advertise</a><span class="nav-tools"><button onclick="var d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';try{{localStorage.setItem('snv24-theme',d?'light':'dark')}}catch(e){{}}">Night mode</button><button onclick="try{{localStorage.setItem('snv24-lang','bn')}}catch(e){{}};location.href='{enlink}'">বাংলা</button></span></div></nav>
+'''
+FOOT_EN='''<footer><div class="wrap footer-in"><div class="footer-brand"><strong>Satkhira News <span>Vision 24</span></strong><p>Always in search of the truth.</p>
+<nav class="footer-links"><a href="{prefix}">Home</a><a href="{prefix}pages/privacy.html">Privacy policy</a><a href="{prefix}pages/correction.html">Correction policy</a><a href="{prefix}pages/advertising.html">Advertise</a><a href="{prefix}pages/team.html">Our team</a></nav></div>
+<address><p>Editor &amp; Publisher: <strong>GM Aminul Haque</strong></p><p>Online Editor &amp; Digital Media Manager: <strong>Sabbir Hossen</strong></p>
+<p>Office: BDF Press Club, Brahmarajpur Bazar, Sadar, Satkhira</p><p>Mobile: <a href="tel:+8801712336612">01712336612</a></p>
+<p>Email: <a href="mailto:satkhiranewsvision24@gmail.com">satkhiranewsvision24@gmail.com</a></p></address></div>
+<div class="wrap copyright"><span>All rights reserved © Satkhira News Vision 24</span></div></footer></body></html>'''
+CAT_EN={'সাতক্ষীরা':'Satkhira','জাতীয়':'National','আন্তর্জাতিক':'International','রাজনীতি':'Politics','সমাজ':'Society','শিক্ষা':'Education','খেলাধুলা':'Sports','কৃষি':'Agriculture','মতামত':'Opinion','ছবি':'Photos','ভিডিও':'Video'}
+AUTHOR_EN={'সাব্বির হোসেন':'Sabbir Hossen','জি এম আমিনুল হক':'GM Aminul Haque','নিজস্ব প্রতিনিধি':'Own Correspondent','মিজানুর রহমান শিমুল':'Mizanur Rahman Shimul','তাকদীর আহসান রুবেল':'Takdir Ahsan Rubel','রুহুল আমিন':'Ruhul Amin'}
+CREDIT_EN={'উইকিমিডিয়া কমন্স':'Wikimedia Commons','সংগৃহীত':'Collected'}
+def en_date(a):
+    try:
+        d=datetime.datetime.fromisoformat(a.get('publishedAt',''))
+        return d.strftime('%d %B %Y').lstrip('0')+', '+d.strftime('%H:%M')
+    except Exception:
+        return a.get('date','')
 (ROOT/'news').mkdir(exist_ok=True); (ROOT/'pages').mkdir(exist_ok=True)
 for a in arts:
     url=f"{BASE}/news/{a['id']}.html"; img=f"{BASE}/{a.get('image','assets/cover.jpg')}"
@@ -66,20 +102,27 @@ for a in arts:
 </article></main>'''+FOOT.format(prefix='../')
     (ROOT/'news'/f"{a['id']}.html").write_text(page)
     if a.get('bodyEn'):
-        epage=HEAD.format(enlink=f"{a['id']}.html",title=esc(a.get('titleEn',a['title'])),desc=esc(a.get('excerptEn',a['excerpt'])),url=f"{BASE}/news/{a['id']}-en.html",image=img,ogtype='article',prefix='../',extra='')
+        epage=HEAD_EN.format(enlink=f"{a['id']}.html",title=esc(a.get('titleEn',a['title'])),desc=esc(a.get('excerptEn',a['excerpt'])),url=f"{BASE}/news/{a['id']}-en.html",image=img,ogtype='article',prefix='../',extra='')
         ebody=''.join(f"<p>{esc(p)}</p>" for p in a['bodyEn'])
+        erel=''.join(f'<article class="story card"><img src="../{esc(x.get("image","assets/cover.jpg"))}" alt="" loading="lazy"><p class="card-cat">{esc(CAT_EN.get(x["category"],x["category"]))}</p><h3><a href="{x["id"]}{"-en" if x.get("bodyEn") else ""}.html">{esc(x.get("titleEn",x["title"]))}</a></h3><p class="meta">{esc(AUTHOR_EN.get(x["author"],x["author"]))} · {esc(en_date(x))}</p></article>' for x in rel)
+        ecap='News photo'+(f" · Photo: {esc(CREDIT_EN.get(a['imageCredit'],a['imageCredit']))}" if a.get('imageCredit') else '')
         epage+=f'''<main class="wrap"><article class="article-page">
-<p class="card-cat">{esc(a['category'])}</p><h1>{esc(a.get('titleEn',a['title']))}</h1>
+<p class="card-cat">{esc(CAT_EN.get(a['category'],a['category']))}</p><h1>{esc(a.get('titleEn',a['title']))}</h1>
 <p class="standfirst">{esc(a.get('excerptEn',a['excerpt']))}</p>
-<p class="meta">{esc(a['author'])} · {esc(a['date'])}</p>
-<figure><img src="../{esc(a.get('image','assets/cover.jpg'))}" alt="{esc(a.get('titleEn',a['title']))}"><figcaption>News photo</figcaption></figure>
+<p class="meta">{esc(AUTHOR_EN.get(a['author'],a['author']))} · Published: {esc(en_date(a))} · Bangladesh time</p>
+<div class="reader-tools"><button onclick="snvFont(1)">A+</button><button onclick="snvFont(-1)">A−</button><script>function snvFont(d){{var b=document.querySelector('.article-page .body');var cur=parseFloat(getComputedStyle(b).fontSize)||18;var next=Math.min(28,Math.max(14,cur+d*2));b.style.fontSize=next+'px';b.style.lineHeight='1.9';try{{localStorage.setItem('snv24-fontsize',next)}}catch(e){{}}}}try{{var saved=localStorage.getItem('snv24-fontsize');if(saved){{var bb=document.querySelector('.article-page .body');bb.style.fontSize=saved+'px';bb.style.lineHeight='1.9'}}}}catch(e){{}}</script><button onclick="var b=JSON.parse(localStorage.getItem('snv24-bookmarks')||'[]');if(!b.includes('{a['id']}'))b.push('{a['id']}');localStorage.setItem('snv24-bookmarks',JSON.stringify(b));this.textContent='Saved'">Save</button></div>
+{('<iframe class="video-embed" src="https://www.youtube-nocookie.com/embed/'+esc(a['videoId'])+'" title="Video" allowfullscreen loading="lazy"></iframe>') if a.get('videoId') else ''}
+<figure><img src="../{esc(a.get('image','assets/cover.jpg'))}" alt="{esc(a.get('titleEn',a['title']))}"><figcaption>{ecap}</figcaption></figure>
 <div class="body">{ebody}</div>
 <section class="share-area sticky-share"><p class="share-label">Share this news</p><div class="share-buttons">
 <a class="outline-btn" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u={BASE}/news/{a['id']}-en.html">Facebook</a>
 <a class="outline-btn" target="_blank" rel="noopener" href="https://wa.me/?text={BASE}/news/{a['id']}-en.html">WhatsApp</a>
+<a class="outline-btn" target="_blank" rel="noopener" href="https://t.me/share/url?url={BASE}/news/{a['id']}-en.html">Telegram</a>
+<a class="outline-btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?url={BASE}/news/{a['id']}-en.html">X</a>
 <button class="primary-btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('{BASE}/news/{a['id']}-en.html');this.textContent='Link copied'">Copy link</button>
 <button class="outline-btn" onclick="window.print()">Print</button></div></section>
-</article></main>'''+FOOT.format(prefix='../')
+<section class="related-section"><h3 class="ruled-title">Related news</h3><div class="related-grid">{erel}</div></section>
+</article></main>'''+FOOT_EN.format(prefix='../')
         (ROOT/'news'/f"{a['id']}-en.html").write_text(epage)
 POLICIES={
  'privacy':('গোপনীয়তা নীতি',['সাতক্ষীরা নিউজ ভিশন ২৪ পাঠকের ব্যক্তিগত তথ্যের গোপনীয়তাকে সম্মান করে। এই ওয়েবসাইটে সংবাদ পড়ার জন্য কোনো নিবন্ধন বা ব্যক্তিগত তথ্য দেওয়ার প্রয়োজন হয় না।','আপনি ইমেইল বা ফোনে যোগাযোগ করলে সেই তথ্য শুধু আপনার বার্তার উত্তর দেওয়ার কাজে ব্যবহার করা হবে, তৃতীয় পক্ষের কাছে বিক্রি বা হস্তান্তর করা হবে না।','সাইটে ভাষা ও রাতের মোডের পছন্দ আপনার ব্রাউজারেই সংরক্ষিত থাকে। আবহাওয়া ও নামাজের সময়ের তথ্য বাইরের সেবা থেকে আসে।','গোপনীয়তা বিষয়ে প্রশ্ন থাকলে লিখুন: satkhiranewsvision24@gmail.com']),
