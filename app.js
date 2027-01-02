@@ -116,7 +116,7 @@ function mediaHtml(article) {
   if (article.image || article.kind === "photo") {
     const image = validImagePath(article.image) ? article.image : "assets/cover.jpg";
     const sample = article.sample || !article.image;
-    const alt = sample ? "পোর্টালের পরিচিতিচিত্র; নমুনা ছবির স্থান, ঘটনার ছবি নয়" : article.title;
+    const alt = sample ? "পোর্টালের পরিচিতিচিত্র; নমুনা ছবির স্থান, ঘটনার ছবি নয়" : titleFor(article);
     return '<figure class="sample-photo"><img src="' + esc(image) + '" alt="' + esc(alt) + '" width="820" height="462" loading="lazy"><figcaption>' + (sample ? 'নমুনা ছবি · পোর্টালের পরিচিতিচিত্র' : 'সংবাদের ছবি') + '</figcaption></figure>';
   }
   if (article.kind === "video") return '<div class="sample-video"><svg aria-hidden="true" viewBox="0 0 48 40" width="48" height="40" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="27" height="26" rx="3"/><path d="m30 15 14-7v24l-14-7z"/></svg><strong>নমুনা ভিডিও</strong><span>কোনো ভিডিও যুক্ত হয়নি</span></div>';
@@ -671,7 +671,17 @@ const I18N_EN = {
   "সাতক্ষীরা সদর": "Satkhira Sadar", "মিজানুর রহমান শিমুল": "Mizanur Rahman Shimul",
   "তাকদীর আহসান রুবেল": "Takdir Ahsan Rubel", "রুহুল আমিন": "Ruhul Amin",
   "সর্বশেষ শিরোনাম": "Latest headlines", "শিরোনামের চলাচল থামান": "Pause headline ticker",
-  "উপকারী তথ্য": "Useful information", "মোবাইল নেভিগেশন": "Mobile navigation"
+  "উপকারী তথ্য": "Useful information", "মোবাইল নেভিগেশন": "Mobile navigation",
+  "ঢাকার বর্তমান সময়": "Current time in Dhaka", "সাতক্ষীরা নিউজ ভিশন ২৪ — প্রচ্ছদ": "Satkhira News Vision 24 — Home",
+  "ঘোষণা": "Announcement", "প্রধান সংবাদ": "Main news", "আরও সংবাদ": "More news",
+  "সংবাদের আরও তালিকা": "More news lists", "পরিচিতি ও যোগাযোগ": "About and contact",
+  "প্রতিষ্ঠানের তথ্য": "Organisation information", "অক্ষর ছোট করুন": "Make text smaller",
+  "অক্ষর বড় করুন": "Make text bigger", "আপনি যেখানে আছেন": "Breadcrumb",
+  "পড়ার অক্ষরের মাপ": "Reading text size", "পাতার উপরে ফিরুন": "Back to top of page",
+  "সংবাদ পড়ার জানালা বন্ধ করুন": "Close news reader", "সংবাদ শেয়ার": "Share news",
+  "সংবাদের ট্যাগ": "News tags",
+  "ফেসবুকে শেয়ার করুন, নতুন ট্যাবে খুলবে": "Share on Facebook, opens in a new tab",
+  "হোয়াটসঅ্যাপে শেয়ার করুন, নতুন ট্যাবে খুলবে": "Share on WhatsApp, opens in a new tab"
 };
 const I18N_PATTERNS = [
   [/সাতক্ষীরার আবহাওয়া:/g, "Satkhira weather:"], [/°সে\./g, "°C"],
@@ -691,7 +701,7 @@ const I18N_PATTERNS = [
   [/ভ্রমণের জন্য উপযুক্ত নয়/g, "Not suitable for a trip"], [/ভ্রমণের জন্য উপযুক্ত/g, "Suitable for a trip"],
   [/মশা থাকতে পারে/g, "Some mosquitoes"], [/মশা কম থাকার সম্ভাবনা/g, "Few mosquitoes expected"],
   [/(?<![\u0980-\u09FF])ডিসেম্বর(?![\u0980-\u09FF])/g, "December"], [/(?<![\u0980-\u09FF])জানুয়ারি(?![\u0980-\u09FF])/g, "January"], [/(?<![\u0980-\u09FF])ফেব্রুয়ারি(?![\u0980-\u09FF])/g, "February"], [/(?<![\u0980-\u09FF])মার্চ(?![\u0980-\u09FF])/g, "March"], [/(?<![\u0980-\u09FF])এপ্রিল(?![\u0980-\u09FF])/g, "April"], [/(?<![\u0980-\u09FF])মে(?![\u0980-\u09FF])/g, "May"], [/(?<![\u0980-\u09FF])জুন(?![\u0980-\u09FF])/g, "June"], [/(?<![\u0980-\u09FF])জুলাই(?![\u0980-\u09FF])/g, "July"], [/(?<![\u0980-\u09FF])আগস্ট(?![\u0980-\u09FF])/g, "August"], [/(?<![\u0980-\u09FF])সেপ্টেম্বর(?![\u0980-\u09FF])/g, "September"], [/(?<![\u0980-\u09FF])অক্টোবর(?![\u0980-\u09FF])/g, "October"], [/(?<![\u0980-\u09FF])নভেম্বর(?![\u0980-\u09FF])/g, "November"],
-  [/,\s*এ\s+([0-9০-৯])/g, ", at $1"], [/সর্বস্বত্ব সংরক্ষিত/g, "All rights reserved"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/জি এম আমিনুল হক/g, "GM Aminul Haque"], [/তাকদীর আহসান রুবেল/g, "Takdir Ahsan Rubel"], [/আন্তর্জাতিক/g, "International"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
+  [/,\s*এ\s+([0-9০-৯])/g, ", at $1"], [/সর্বস্বত্ব সংরক্ষিত/g, "All rights reserved"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/জি এম আমিনুল হক/g, "GM Aminul Haque"], [/তাকদীর আহসান রুবেল/g, "Takdir Ahsan Rubel"], [/আন্তর্জাতিক/g, "International"], [/বিভাগের সব সংবাদ দেখুন/g, "— see all news in this section"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
