@@ -1,4 +1,5 @@
 "use strict";
+try { if (localStorage.getItem("snv24-lang") === "en") document.documentElement.lang = "en"; } catch { /* keep Bangla */ }
 
 const $ = (id) => document.getElementById(id);
 const esc = (value) => String(value).replace(/[&<>"']/g, (character) => ({
@@ -15,6 +16,7 @@ let returnFocus = null;
 let previousHash = location.hash.startsWith("#") ? location.hash : "";
 let loadState = "loading";
 let searchTimer;
+let tickerItems = [];
 let explicitTheme = false;
 
 function setTheme(dark) {
@@ -79,7 +81,7 @@ function dateHtml(value) {
   const hasTime = ascii.includes("T");
   const date = new Date(hasTime ? ascii : ascii + "T00:00:00+06:00");
   if (Number.isNaN(date.getTime())) return esc(value);
-  const label = new Intl.DateTimeFormat("bn-BD", {
+  const label = new Intl.DateTimeFormat(langNow() === "en" ? "en-GB" : "bn-BD", {
     timeZone: "Asia/Dhaka", day: "numeric", month: "long", year: "numeric",
     ...(hasTime ? { hour: "2-digit", minute: "2-digit", hour12: false } : {})
   }).format(date);
@@ -164,7 +166,7 @@ function renderHero() {
     '<aside class="hero-sidebar" aria-label="আরও সংবাদ"><h2 class="sidebar-title">এক নজরে <span>বিভাগের নির্বাচিত লেখা</span></h2>' +
     side.map((article) => '<article class="story brief brief-thumb"><img src="' + esc(validImagePath(article.image) ? article.image : "assets/cover.jpg") + '" alt="" loading="lazy"><div>' + categoryHtml(article) + '<h3>' + storyLink(article) + '</h3><p class="meta">' + dateHtml(article.publishedAt || article.date) + '</p></div></article>').join("") +
     '<div class="sidebar-note"><strong>আপনার সঙ্গে, আপনার এলাকায়</strong>সাতক্ষীরার মাটি ও মানুষের কথা, সবার আগে সবার কাছে।</div></aside></div>' +
-    '<div class="photo-strip" aria-label="ছবিতে সংবাদ">' + allArticles.slice(0, 4).map((article) => '<a class="strip-item" href="news/' + esc(encodeURIComponent(article.id)) + '.html"><img src="' + esc(validImagePath(article.image) ? article.image : "assets/cover.jpg") + '" alt="" loading="lazy"><span>' + esc(article.title) + '</span></a>').join("") + '</div>';
+    '<div class="photo-strip" aria-label="ছবিতে সংবাদ">' + allArticles.slice(0, 4).map((article) => '<a class="strip-item" href="news/' + esc(encodeURIComponent(article.id)) + (langNow() === "en" && article.bodyEn ? "-en" : "") + '.html"><img src="' + esc(validImagePath(article.image) ? article.image : "assets/cover.jpg") + '" alt="" loading="lazy"><span>' + esc(titleFor(article)) + '</span></a>').join("") + '</div>';
 }
 
 function closeMenu(restoreFocus = false) {
@@ -432,6 +434,11 @@ function validateData(data) {
   }
 }
 
+function renderTicker() {
+  const headlines = langNow() === "en" ? allArticles.slice(0, 5).map(titleFor) : (tickerItems.length ? tickerItems : allArticles.slice(0, 4).map(titleFor));
+  if (headlines.length) $("tickerMove").innerHTML = [false, true].map((duplicate) => headlines.map((headline) => '<span' + (duplicate ? ' aria-hidden="true"' : '') + '>' + esc(headline) + '</span>').join("")).join("");
+}
+
 async function loadNews() {
   loadState = "loading";
   $("newsSection").setAttribute("aria-busy", "true");
@@ -451,9 +458,8 @@ async function loadNews() {
     ])];
     const categories = ["সব", ...allCategories];
     $("navList").innerHTML = categories.filter((c)=>c==="সব"||allArticles.some((a)=>a.category===c)).map((category) => '<li><button type="button" data-cat="' + esc(category) + '" aria-pressed="false">' + (category === "সব" ? "প্রচ্ছদ" : esc(category)) + '</button></li>').join("");
-    const ticker = Array.isArray(data.ticker) ? data.ticker.filter((item) => typeof item === "string" && item.trim()) : [];
-    const headlines = langNow() === "en" ? allArticles.slice(0, 5).map(titleFor) : (ticker.length ? ticker : allArticles.slice(0, 4).map(titleFor));
-    if (headlines.length) $("tickerMove").innerHTML = [false, true].map((duplicate) => headlines.map((headline) => '<span' + (duplicate ? ' aria-hidden="true"' : '') + '>' + esc(headline) + '</span>').join("")).join("");
+    tickerItems = Array.isArray(data.ticker) ? data.ticker.filter((item) => typeof item === "string" && item.trim()) : [];
+    renderTicker();
     loadState = "ready";
     renderHero();
     renderCategories();
@@ -630,7 +636,20 @@ const I18N_EN = {
   "বজ্রসহ বৃষ্টি": "Thunderstorms", "শিলাবৃষ্টিসহ বজ্রবৃষ্টি": "Thunderstorms with hail",
   "ভারী শিলাবৃষ্টিসহ বজ্রবৃষ্টি": "Severe thunderstorms with hail",
   // Sections
-  "সাতক্ষীরা": "Satkhira", "জাতীয়": "National", "রাজনীতি": "Politics", "সমাজ": "Society",
+  "সাতক্ষীরা": "Satkhira", "জাতীয়": "National", "আন্তর্জাতিক": "International",
+  "সংবাদ খুঁজুন": "Search news", "সংবাদ খোঁজার ঘরে যান": "Go to the news search box",
+  "নববর্ষ ২০২৭": "New Year 2027", "শুভেচ্ছা": "Greetings", "ব্রহ্মরাজপুর": "Brahmarajpur",
+  "চাঁদা": "Extortion", "গ্রেফতার": "Arrest", "বছর পর্যালোচনা": "Year in review",
+  "প্রত্যাশা": "Expectations", "সম্পাদকের বাণী": "Editor's message", "ধুলিহর": "Dhulihar",
+  "এক নজরে ২০২৬": "2026 at a glance", "বছর ফিরে দেখা": "Year in review", "বাংলাদেশ": "Bangladesh",
+  "পদ্মা ব্যাংক": "Padma Bank", "বাংলাদেশ ব্যাংক": "Bangladesh Bank", "ব্যাংক অবসায়ন": "Bank liquidation",
+  "আমানতকারী": "Depositors", "অর্থনীতি": "Economy", "জামায়াতে ইসলামী": "Jamaat-e-Islami",
+  "জুলাই সনদ": "July Charter", "গণভোট": "Referendum", "জাতীয় সমাবেশ": "National rally",
+  "সোহরাওয়ার্দী উদ্যান": "Suhrawardy Udyan", "গোপালগঞ্জ": "Gopalganj", "ট্রেন চলাচল": "Train services",
+  "বাংলাদেশ রেলওয়ে": "Bangladesh Railway", "সড়ক যোগাযোগ": "Road links", "দক্ষিণাঞ্চল": "Southern region",
+  "কাশ্মীর": "Kashmir", "তুষারধস": "Avalanche", "গুরেজ": "Gurez", "উদ্ধার অভিযান": "Rescue operation",
+  "কিউবা": "Cuba", "হাভানা": "Havana", "ডোনাল্ড ট্রাম্প": "Donald Trump", "কাস্ত্রো": "Castro",
+  "রাশিয়া": "Russia", "ইউক্রেন": "Ukraine", "যুদ্ধবিরতি": "Ceasefire", "বন্দিবিনিময়": "Prisoner swap", "রাজনীতি": "Politics", "সমাজ": "Society",
   "শিক্ষা": "Education", "খেলাধুলা": "Sports", "কৃষি": "Agriculture", "মতামত": "Opinion",
   "ছবি": "Photos", "ভিডিও": "Video", "ছবির খবর": "Photo news",
   "আলোচিত বিষয়": "Trending topics", "বিজ্ঞাপন": "Advertisement",
@@ -671,8 +690,8 @@ const I18N_PATTERNS = [
   [/যান চলাচলে সতর্কতা দরকার/g, "Caution needed in traffic"], [/যান চলাচলের অবস্থা ভালো/g, "Good traffic conditions"],
   [/ভ্রমণের জন্য উপযুক্ত নয়/g, "Not suitable for a trip"], [/ভ্রমণের জন্য উপযুক্ত/g, "Suitable for a trip"],
   [/মশা থাকতে পারে/g, "Some mosquitoes"], [/মশা কম থাকার সম্ভাবনা/g, "Few mosquitoes expected"],
-  [/ডিসেম্বর/g, "December"], [/জানুয়ারি/g, "January"], [/ফেব্রুয়ারি/g, "February"], [/মার্চ/g, "March"], [/এপ্রিল/g, "April"], [/মে/g, "May"], [/জুন/g, "June"], [/জুলাই/g, "July"], [/আগস্ট/g, "August"], [/সেপ্টেম্বর/g, "September"], [/অক্টোবর/g, "October"], [/নভেম্বর/g, "November"],
-  [/,\s*এ\s+(\d)/g, ", at $1"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
+  [/(?<![\u0980-\u09FF])ডিসেম্বর(?![\u0980-\u09FF])/g, "December"], [/(?<![\u0980-\u09FF])জানুয়ারি(?![\u0980-\u09FF])/g, "January"], [/(?<![\u0980-\u09FF])ফেব্রুয়ারি(?![\u0980-\u09FF])/g, "February"], [/(?<![\u0980-\u09FF])মার্চ(?![\u0980-\u09FF])/g, "March"], [/(?<![\u0980-\u09FF])এপ্রিল(?![\u0980-\u09FF])/g, "April"], [/(?<![\u0980-\u09FF])মে(?![\u0980-\u09FF])/g, "May"], [/(?<![\u0980-\u09FF])জুন(?![\u0980-\u09FF])/g, "June"], [/(?<![\u0980-\u09FF])জুলাই(?![\u0980-\u09FF])/g, "July"], [/(?<![\u0980-\u09FF])আগস্ট(?![\u0980-\u09FF])/g, "August"], [/(?<![\u0980-\u09FF])সেপ্টেম্বর(?![\u0980-\u09FF])/g, "September"], [/(?<![\u0980-\u09FF])অক্টোবর(?![\u0980-\u09FF])/g, "October"], [/(?<![\u0980-\u09FF])নভেম্বর(?![\u0980-\u09FF])/g, "November"],
+  [/,\s*এ\s+([0-9০-৯])/g, ", at $1"], [/সর্বস্বত্ব সংরক্ষিত/g, "All rights reserved"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/জি এম আমিনুল হক/g, "GM Aminul Haque"], [/তাকদীর আহসান রুবেল/g, "Takdir Ahsan Rubel"], [/আন্তর্জাতিক/g, "International"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
@@ -732,9 +751,10 @@ if (snvLangToggle) snvLangToggle.addEventListener("click", () => {
   try { localStorage.setItem("snv24-lang", snvLang); } catch { /* keep in-memory */ }
   snvApplyLang();
   updateDhakaTime();
-  if (typeof allArticles !== "undefined" && allArticles.length) { renderHero(); renderCategories(); renderSidebars(); applyFilters(); snvApplyLang(); }
+  if (typeof allArticles !== "undefined" && allArticles.length) { renderTicker(); renderHero(); renderCategories(); renderSidebars(); applyFilters(); snvApplyLang(); }
+  if (typeof loadWeather === "function") loadWeather();
 });
-if (snvLang === "en") snvApplyLang();
+if (snvLang === "en") { snvApplyLang(); updateDhakaTime(); }
 
 
 // Phase 1: trending topics, prayer times, upazila finder
