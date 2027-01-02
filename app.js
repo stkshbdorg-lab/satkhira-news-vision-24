@@ -159,7 +159,7 @@ function renderHero() {
   const side = allArticles.filter((article) => article.id !== featured.id).slice(0, 3);
   const image = validImagePath(featured.image) ? featured.image : "assets/cover.jpg";
   $("heroSection").innerHTML = '<div class="hero"><article class="story featured">' +
-    '<figure class="featured-figure"><img src="' + esc(image) + '" alt="' + esc(featured.image && !featured.sample ? featured.title : "সাতক্ষীরা নিউজ ভিশন ২৪-এর পরিচিতিচিত্র") + '" width="1640" height="924" fetchpriority="high">' +
+    '<figure class="featured-figure"><img src="' + esc(image) + '" alt="' + esc(featured.image && !featured.sample ? titleFor(featured) : "সাতক্ষীরা নিউজ ভিশন ২৪-এর পরিচিতিচিত্র") + '" width="1640" height="924" fetchpriority="high">' +
     '<figcaption>' + esc(featured.imageCaption || 'সংবাদের ছবি') + (featured.imageCredit ? ' · ছবি: ' + esc(featured.imageCredit) : '') + '</figcaption></figure>' +
     categoryHtml(featured) + '<h2>' + storyLink(featured) + '</h2><p class="excerpt">' + esc(excerptFor(featured)) + '</p>' +
     '<p class="meta">' + esc(featured.author) + ' · ' + dateHtml(featured.publishedAt || featured.date) + '</p></article>' +
@@ -701,7 +701,7 @@ const I18N_PATTERNS = [
   [/ভ্রমণের জন্য উপযুক্ত নয়/g, "Not suitable for a trip"], [/ভ্রমণের জন্য উপযুক্ত/g, "Suitable for a trip"],
   [/মশা থাকতে পারে/g, "Some mosquitoes"], [/মশা কম থাকার সম্ভাবনা/g, "Few mosquitoes expected"],
   [/(?<![\u0980-\u09FF])ডিসেম্বর(?![\u0980-\u09FF])/g, "December"], [/(?<![\u0980-\u09FF])জানুয়ারি(?![\u0980-\u09FF])/g, "January"], [/(?<![\u0980-\u09FF])ফেব্রুয়ারি(?![\u0980-\u09FF])/g, "February"], [/(?<![\u0980-\u09FF])মার্চ(?![\u0980-\u09FF])/g, "March"], [/(?<![\u0980-\u09FF])এপ্রিল(?![\u0980-\u09FF])/g, "April"], [/(?<![\u0980-\u09FF])মে(?![\u0980-\u09FF])/g, "May"], [/(?<![\u0980-\u09FF])জুন(?![\u0980-\u09FF])/g, "June"], [/(?<![\u0980-\u09FF])জুলাই(?![\u0980-\u09FF])/g, "July"], [/(?<![\u0980-\u09FF])আগস্ট(?![\u0980-\u09FF])/g, "August"], [/(?<![\u0980-\u09FF])সেপ্টেম্বর(?![\u0980-\u09FF])/g, "September"], [/(?<![\u0980-\u09FF])অক্টোবর(?![\u0980-\u09FF])/g, "October"], [/(?<![\u0980-\u09FF])নভেম্বর(?![\u0980-\u09FF])/g, "November"],
-  [/,\s*এ\s+([0-9০-৯])/g, ", at $1"], [/সর্বস্বত্ব সংরক্ষিত/g, "All rights reserved"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/জি এম আমিনুল হক/g, "GM Aminul Haque"], [/তাকদীর আহসান রুবেল/g, "Takdir Ahsan Rubel"], [/আন্তর্জাতিক/g, "International"], [/বিভাগের সব সংবাদ দেখুন/g, "— see all news in this section"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
+  [/,\s*এ\s+([0-9০-৯])/g, ", at $1"], [/সর্বস্বত্ব সংরক্ষিত/g, "All rights reserved"], [/সাব্বির হোসেন/g, "Sabbir Hossen"], [/জি এম আমিনুল হক/g, "GM Aminul Haque"], [/তাকদীর আহসান রুবেল/g, "Takdir Ahsan Rubel"], [/আন্তর্জাতিক/g, "International"], [/বিভাগের সব সংবাদ দেখুন/g, "— see all news in this section"], [/সাতক্ষীরা/g, "Satkhira"], [/জাতীয়/g, "National"], [/মিজানুর রহমান শিমুল/g, "Mizanur Rahman Shimul"], [/প্রকাশ:/g, "Published:"], [/বাংলাদেশ সময়/g, "Bangladesh time"]
 ];
 let snvLang = "bn";
 try { snvLang = localStorage.getItem("snv24-lang") === "en" ? "en" : "bn"; } catch { /* keep Bangla */ }
